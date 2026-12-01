@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Hành trình giải mã – 3 Ấn chiến thắng Đại Việt (1075–1077)</title>
+<style>
+/* ============================================================
+   BIẾN & NỀN TẢNG
+   ============================================================ */
+:root{
+  --dark:#241815; --wine:#601F24; --brown:#493229;
+  --gold:#D6AC58; --gold-l:#F2D89A; --cream:#E9D7B5;
+  --green:#269B67; --red:#C94C4C;
+  --shadow:0 12px 34px rgba(0,0,0,.55);
+  --serif:Georgia,"Times New Roman",serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color:var(--cream);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(96,31,36,.55), transparent 45%),
+    radial-gradient(circle at 88% 92%, rgba(73,50,41,.65), transparent 50%),
+    #1a100e;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(214,172,88,.035) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(214,172,88,.02) 0 2px, transparent 2px 13px);
+}
+button{font-family:inherit}
+body.no-fx *{animation:none!important;transition:none!important}
+
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh}
+
+/* ---------- THANH TRÊN ---------- */
+#topbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:8px 16px;
+  background:linear-gradient(180deg,#33221c,#1d1210);
+  border-bottom:2px solid var(--gold);box-shadow:0 6px 22px rgba(0,0,0,.55);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:42px;height:42px;flex:0 0 auto;color:var(--gold);filter:drop-shadow(0 0 8px rgba(214,172,88,.45))}
+.brand-mark svg{width:100%;height:100%}
+.brand h1{font-family:var(--serif);font-size:1rem;letter-spacing:.14em;margin:0;color:var(--gold-l);white-space:nowrap}
+.brand p{margin:1px 0 0;font-size:.72rem;letter-spacing:.06em;color:#c9b48c;white-space:nowrap}
+
+.sealbar{display:flex;gap:10px;margin:0 auto}
+.seal-slot{display:flex;flex-direction:column;align-items:center;gap:2px;color:#5c4a3a;transition:.35s;opacity:.5}
+.seal-slot .seal-svg{width:38px;height:38px;display:block}
+.seal-slot span{font-size:.58rem;letter-spacing:.1em;font-weight:700}
+.seal-slot.on{color:var(--gold);opacity:1;filter:drop-shadow(0 0 10px rgba(214,172,88,.7))}
+.seal-slot.pop{animation:sealPop .8s ease}
+
+.tools{display:flex;align-items:center;gap:7px}
+#timer{
+  font-family:var(--serif);font-size:1.4rem;font-weight:700;letter-spacing:.06em;
+  min-width:100px;text-align:center;padding:3px 10px;border-radius:8px;
+  background:rgba(0,0,0,.4);border:1.5px solid rgba(214,172,88,.5);color:var(--gold-l);
+}
+#timer.low{color:#ffb4a0;border-color:var(--red);animation:blink 1s infinite}
+#timer.timeup{color:#ff8a7a;border-color:var(--red);background:rgba(201,76,76,.18);animation:blink .8s infinite}
+.icon-btn{
+  width:38px;height:36px;border-radius:8px;cursor:pointer;font-size:.95rem;
+  background:linear-gradient(180deg,#3c2a23,#241815);
+  border:1.5px solid rgba(214,172,88,.45);color:var(--gold-l);transition:.18s;
+}
+.icon-btn:hover{border-color:var(--gold);box-shadow:0 0 14px rgba(214,172,88,.4);transform:translateY(-1px)}
+.icon-btn.off{opacity:.42;filter:grayscale(1)}
+
+/* ---------- THÂN ---------- */
+#main{display:flex;flex:1;min-height:0}
+#stage{flex:1;min-width:0;overflow:auto;padding:16px 20px 26px}
+#stage::-webkit-scrollbar{width:10px}
+#stage::-webkit-scrollbar-thumb{background:rgba(214,172,88,.35);border-radius:8px}
+#stage::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
+.screen{display:none;animation:fadeUp .35s ease}
+.screen.active{display:block}
+
+/* ---------- SIDEBAR ---------- */
+#sidebar{
+  flex:0 0 262px;width:262px;display:flex;flex-direction:column;gap:9px;padding:14px 12px;
+  background:linear-gradient(180deg,rgba(51,34,28,.9),rgba(26,16,14,.95));
+  border-left:2px solid rgba(214,172,88,.5);
+}
+#sidebar h3{
+  margin:0;font-family:var(--serif);font-size:.84rem;letter-spacing:.16em;text-align:center;
+  color:var(--gold);padding-bottom:8px;border-bottom:1px solid rgba(214,172,88,.3);
+}
+#teamList{display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto}
+.team-card{
+  position:relative;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;
+  cursor:pointer;text-align:left;background:linear-gradient(180deg,rgba(73,50,41,.85),rgba(36,24,21,.95));
+  border:1.5px solid rgba(214,172,88,.28);color:var(--cream);transition:.2s;
+}
+.team-card:hover{border-color:rgba(214,172,88,.7);transform:translateX(-3px)}
+.team-card.active{
+  border-color:var(--gold);background:linear-gradient(180deg,rgba(96,31,36,.95),rgba(51,26,26,.95));
+  box-shadow:0 0 20px rgba(214,172,88,.35), inset 0 0 22px rgba(214,172,88,.12);
+}
+.team-card.active::after{
+  content:"LƯỢT";position:absolute;top:-8px;right:8px;font-size:.52rem;letter-spacing:.12em;font-weight:800;
+  background:var(--gold);color:#241815;padding:1px 7px;border-radius:20px;
+}
+.team-badge{
+  width:28px;height:28px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;
+  font-weight:800;font-size:.85rem;color:#1a100e;background:var(--tc,#D6AC58);
+  border:1.5px solid rgba(255,255,255,.35);
+}
+.team-info{flex:1;min-width:0}
+.team-name{display:block;font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-meta{display:block;font-size:.62rem;color:#a08a68;letter-spacing:.04em}
+.team-score{font-family:var(--serif);font-size:1.3rem;font-weight:700;color:var(--gold-l);min-width:40px;text-align:right}
+.float-pts{
+  position:absolute;right:8px;top:4px;font-family:var(--serif);font-weight:800;
+  color:#7ef0b4;text-shadow:0 0 14px rgba(38,155,103,.9);font-size:1.05rem;
+  animation:floatUp 1.1s ease forwards;pointer-events:none;
+}
+.side-actions{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid rgba(214,172,88,.25)}
+.side-actions button{
+  padding:7px;border-radius:8px;cursor:pointer;font-size:.7rem;letter-spacing:.09em;font-weight:700;
+  background:linear-gradient(180deg,#3c2a23,#241815);border:1.5px solid rgba(214,172,88,.35);
+  color:#d9c298;transition:.18s;
+}
+.side-actions button:hover{border-color:var(--gold);color:var(--gold-l)}
+
+/* ============================================================
+   NÚT & THẺ
+   ============================================================ */
+.btn{
+  padding:11px 24px;border-radius:10px;cursor:pointer;font-weight:700;letter-spacing:.09em;font-size:.92rem;
+  background:linear-gradient(180deg,#3f2c24,#241815);border:1.8px solid rgba(214,172,88,.55);
+  color:var(--gold-l);transition:.2s;
+}
+.btn:hover{border-color:var(--gold);box-shadow:0 0 22px rgba(214,172,88,.45);transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(180deg,#8c2a30,#601F24);border-color:var(--gold);color:#ffeec4;box-shadow:0 0 26px rgba(96,31,36,.7)}
+.btn-primary:hover{box-shadow:0 0 34px rgba(214,172,88,.6)}
+.ghost-btn{
+  padding:7px 13px;border-radius:8px;cursor:pointer;font-size:.71rem;font-weight:700;letter-spacing:.08em;
+  background:rgba(0,0,0,.3);border:1.4px solid rgba(214,172,88,.4);color:#d9c298;transition:.18s;
+}
+.ghost-btn:hover{border-color:var(--gold);color:var(--gold-l)}
+.card{
+  background:linear-gradient(180deg,rgba(60,42,35,.92),rgba(30,20,17,.95));
+  border:1.6px solid rgba(214,172,88,.45);border-radius:14px;padding:18px 20px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(214,172,88,.14);border-radius:10px;pointer-events:none}
+
+.mission-head{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:11px;
+  border-bottom:1px solid rgba(214,172,88,.3);
+}
+.mission-head h2{font-family:var(--serif);font-size:1.15rem;margin:0;letter-spacing:.09em;color:var(--gold-l);text-shadow:0 0 18px rgba(214,172,88,.35)}
+.mission-tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* ============================================================
+   CÂU HỎI
+   ============================================================ */
+.qgrid{display:grid;grid-template-columns:minmax(240px,40%) 1fr;gap:18px;align-items:start}
+@media (max-width:1050px){.qgrid{grid-template-columns:1fr}}
+.art{
+  margin:0;border-radius:12px;overflow:hidden;border:1.5px solid rgba(214,172,88,.45);
+  background:#1a1210;box-shadow:inset 0 0 40px rgba(0,0,0,.6);
+}
+.art-svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.art figcaption{
+  font-size:.7rem;color:#a08a68;padding:6px 10px;text-align:center;letter-spacing:.04em;
+  background:rgba(0,0,0,.35);border-top:1px solid rgba(214,172,88,.2);
+}
+.q-tag{
+  display:inline-block;font-size:.7rem;letter-spacing:.14em;font-weight:800;color:#e0bf7f;
+  background:rgba(96,31,36,.6);border:1px solid rgba(214,172,88,.4);border-radius:20px;
+  padding:4px 13px;margin-bottom:10px;
+}
+.q-text{font-size:1.2rem;line-height:1.5;font-weight:600;color:#f4e6c6;margin-bottom:14px}
+.q-text em{color:var(--gold-l);font-style:normal}
+.options{display:flex;flex-direction:column;gap:9px}
+.option{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;border-radius:11px;
+  cursor:pointer;background:linear-gradient(180deg,rgba(73,50,41,.85),rgba(36,24,21,.9));
+  border:1.6px solid rgba(214,172,88,.3);color:var(--cream);font-size:.98rem;line-height:1.4;transition:.18s;
+}
+.option:hover:not(:disabled){border-color:var(--gold);transform:translateX(5px);box-shadow:0 0 20px rgba(214,172,88,.28)}
+.option:disabled{cursor:default}
+.opt-key{
+  flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:800;font-size:.95rem;background:rgba(214,172,88,.14);
+  border:1.4px solid rgba(214,172,88,.5);color:var(--gold-l);
+}
+.opt-text{flex:1}
+.opt-mark{font-size:1.2rem;font-weight:900;width:20px;text-align:center}
+.option.correct{background:linear-gradient(180deg,#1f6b48,#14472f);border-color:var(--green);animation:pulseOk .55s ease}
+.option.correct .opt-key{background:rgba(38,155,103,.35);border-color:var(--green);color:#c8ffe4}
+.option.correct .opt-mark{color:#8bf3bb}
+.option.wrong{background:linear-gradient(180deg,#7a2c2c,#4d1c1c);border-color:var(--red);opacity:.92}
+.option.wrong .opt-mark{color:#ff9c9c}
+
+.feedback{margin-top:14px;padding-top:13px;border-top:1px dashed rgba(214,172,88,.3);animation:fadeUp .3s ease}
+.fb-ok{font-size:1.08rem;font-weight:800;color:#7ef0b4;letter-spacing:.05em;margin-bottom:7px}
+.fb-no{font-size:1.02rem;font-weight:800;color:#ff9c9c;letter-spacing:.04em;margin-bottom:6px}
+.fb-explain{font-size:.94rem;line-height:1.6;color:#dcc9a4;margin:6px 0 12px}
+.extra{margin:8px 0 12px;padding-left:20px;color:#d6c39c;font-size:.92rem;line-height:1.6}
+.next-btn{margin-top:6px}
+
+.progress{display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.progress .dot{width:10px;height:10px;border-radius:50%;background:rgba(214,172,88,.18);border:1.5px solid rgba(214,172,88,.45);transition:.3s}
+.progress .dot.done{background:var(--green);border-color:var(--green);box-shadow:0 0 12px rgba(38,155,103,.8)}
+.progress .dot.cur{background:var(--gold);border-color:var(--gold-l);box-shadow:0 0 14px rgba(214,172,88,.9);transform:scale(1.25)}
+.progress .plabel{font-size:.74rem;color:#a08a68;letter-spacing:.08em;margin-left:8px}
+
+/* ============================================================
+   MÀN HÌNH MỞ ĐẦU
+   ============================================================ */
+.intro{max-width:1000px;margin:0 auto;text-align:center;padding-top:6px}
+.intro-seals{display:flex;justify-content:center;gap:24px;margin-bottom:8px;color:var(--gold)}
+.intro-seals .seal-svg{width:62px;height:62px;filter:drop-shadow(0 0 14px rgba(214,172,88,.55))}
+.intro-title{
+  font-family:var(--serif);font-size:clamp(1.9rem,4.4vw,3.2rem);letter-spacing:.15em;margin:0;
+  background:linear-gradient(180deg,#F7E7BB,#D6AC58 55%,#9c7430);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 44px rgba(214,172,88,.35);
+}
+.intro-sub{font-family:var(--serif);font-size:clamp(1rem,2.3vw,1.6rem);letter-spacing:.2em;margin:6px 0 4px;color:#e6cd96}
+.intro-era{font-size:.82rem;letter-spacing:.24em;color:#b39a72;margin-bottom:18px}
+.scroll-card{
+  max-width:820px;margin:0 auto 22px;padding:18px 26px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(233,215,181,.1),rgba(73,50,41,.5));
+  border:1.5px solid rgba(214,172,88,.45);font-size:1rem;line-height:1.72;color:#eddcbb;
+  font-style:italic;box-shadow:var(--shadow);
+}
+.intro-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.intro-note{margin-top:14px;font-size:.76rem;color:#a08a68;letter-spacing:.05em}
+
+/* ============================================================
+   THIẾT LẬP ĐỘI
+   ============================================================ */
+.setup{max-width:760px;margin:0 auto}
+.setup h2{font-family:var(--serif);letter-spacing:.14em;color:var(--gold-l);text-align:center;margin:0 0 6px}
+.setup .sub{text-align:center;color:#b8a281;font-size:.86rem;margin-bottom:20px}
+#nameInputs{display:flex;flex-direction:column;gap:11px;margin-bottom:18px}
+.name-row{display:flex;align-items:center;gap:12px}
+.name-row .team-badge{width:34px;height:34px;font-size:1rem;border-radius:9px}
+.name-row input{
+  flex:1;padding:11px 15px;border-radius:10px;font-size:1rem;font-family:inherit;
+  background:rgba(0,0,0,.35);border:1.5px solid rgba(214,172,88,.45);color:var(--cream);
+  outline:none;transition:.18s;
+}
+.name-row input:focus{border-color:var(--gold);box-shadow:0 0 16px rgba(214,172,88,.4)}
+.row-btns{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.timeline-tray{display:flex;gap:12px;margin:14px 0 18px}
+.slot{
+  flex:1;min-height:112px;border-radius:12px;border:2px dashed rgba(214,172,88,.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;
+  font-size:.88rem;line-height:1.45;color:#d9c7a3;text-align:left;background:rgba(0,0,0,.22);
+  transition:.25s;position:relative;
+}
+.slot .slot-num{
+  position:absolute;top:-11px;left:12px;background:var(--brown);color:var(--gold-l);
+  border:1.5px solid var(--gold);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;
+  font-size:.74rem;font-weight:800;
+}
+.slot.filled{border-style:solid;border-color:var(--gold);background:rgba(96,31,36,.35)}
+.slot.ok{border-color:var(--green);box-shadow:0 0 22px rgba(38,155,103,.5)}
+.card-pool{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:900px){.card-pool{grid-template-columns:1fr}.timeline-tray{flex-direction:column}}
+.tl-card{
+  padding:13px 15px;border-radius:12px;cursor:pointer;text-align:left;
+  background:linear-gradient(180deg,rgba(73,50,41,.9),rgba(36,24,21,.95));
+  border:1.6px solid rgba(214,172,88,.4);color:var(--cream);font-size:.92rem;line-height:1.48;
+  transition:.2s;min-height:112px;
+}
+.tl-card:hover:not(.placed){border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.tl-card.placed{opacity:.3;cursor:default;transform:scale(.97)}
+.tl-card .tl-badge{display:inline-block;font-family:var(--serif);font-weight:800;color:var(--gold);margin-bottom:5px;font-size:.88rem}
+
+/* ============================================================
+   BẢN ĐỒ PHÒNG TUYẾN
+   ============================================================ */
+.fort-wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media (max-width:1080px){.fort-wrap{grid-template-columns:1fr}}
+.fort-map{
+  position:relative;width:100%;aspect-ratio:1000/560;border-radius:14px;overflow:hidden;
+  border:2px solid rgba(214,172,88,.55);background:#1a1210;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.65),var(--shadow);
+}
+.fort-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hotspot{
+  position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;
+  cursor:pointer;display:grid;place-items:center;font-weight:800;font-size:.82rem;
+  background:radial-gradient(circle at 35% 30%,#8c2a30,#4a1418);
+  border:2px solid var(--gold);color:var(--gold-l);
+  box-shadow:0 0 0 0 rgba(214,172,88,.65);animation:hotPulse 2.1s infinite;transition:.2s;z-index:3;
+}
+.hotspot:hover{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 22px rgba(214,172,88,.9)}
+.hotspot.ok{background:radial-gradient(circle at 35% 30%,#2fbb80,#14513a);border-color:#8bf3bb;color:#eafff5;animation:none}
+.hotspot.bad{background:radial-gradient(circle at 35% 30%,#d05a5a,#5c2020);border-color:#ff9c9c;color:#ffe6e6;animation:none}
+.hotspot.pick{background:radial-gradient(circle at 35% 30%,#c99a3a,#6b4a12);border-color:#ffe6a8;color:#fff6dc;animation:none;box-shadow:0 0 18px rgba(242,216,154,.9)}
+
+.fort-side{
+  display:flex;flex-direction:column;min-height:0;padding:12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(233,215,181,.07),rgba(36,24,21,.8));
+  border:1.5px solid rgba(214,172,88,.4);
+}
+.fort-side h4{
+  margin:0 0 9px;font-size:.74rem;letter-spacing:.16em;color:var(--gold);text-align:center;
+  padding-bottom:7px;border-bottom:1px solid rgba(214,172,88,.28);
+}
+.note-list{display:flex;flex-direction:column;gap:7px;overflow:auto;flex:1;padding-right:4px;max-height:300px}
+.note-list::-webkit-scrollbar{width:7px}
+.note-list::-webkit-scrollbar-thumb{background:rgba(214,172,88,.4);border-radius:8px}
+.note{
+  padding:8px 11px;border-radius:9px;font-size:.82rem;line-height:1.42;
+  background:rgba(38,155,103,.13);border-left:3px solid var(--green);animation:fadeUp .3s ease;
+}
+.note.bad{background:rgba(201,76,76,.13);border-left-color:var(--red)}
+.note b{color:var(--gold-l);display:block;font-size:.76rem;letter-spacing:.05em;margin-bottom:2px}
+.note-empty{font-size:.8rem;color:#8f7c5f;font-style:italic;text-align:center;padding:14px 6px}
+.fort-note{font-size:.7rem;color:#8f7c5f;font-style:italic;margin-top:10px;text-align:center;letter-spacing:.03em}
+
+/* ============================================================
+   TRỤ CỘT
+   ============================================================ */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+@media (max-width:1000px){.pillars{grid-template-columns:1fr}}
+.pillar{
+  min-height:200px;border-radius:14px;padding:15px;cursor:pointer;text-align:left;
+  background:linear-gradient(180deg,rgba(51,34,28,.95),rgba(26,16,14,.98));
+  border:2px solid rgba(214,172,88,.4);color:var(--cream);display:flex;flex-direction:column;gap:8px;
+  transition:.28s;position:relative;overflow:hidden;
+}
+.pillar:hover:not(.revealed){border-color:var(--gold);transform:translateY(-5px);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 26px rgba(214,172,88,.3)}
+.pillar .p-lock{font-size:2rem;text-align:center;margin:auto 0;opacity:.75}
+.pillar .p-label{text-align:center;font-size:.76rem;letter-spacing:.18em;color:#b39a72;font-weight:700}
+.pillar .p-hint{text-align:center;font-size:.78rem;color:#8f7c5f;font-style:italic}
+.pillar.revealed{
+  cursor:default;border-color:var(--green);
+  background:linear-gradient(180deg,rgba(24,72,51,.55),rgba(20,32,26,.95));
+  box-shadow:0 0 30px rgba(38,155,103,.35);animation:pulseOk .6s;
+}
+.pillar.revealed .p-title{font-family:var(--serif);font-size:1rem;color:var(--gold-l);letter-spacing:.06em;text-align:center;line-height:1.35}
+.pillar ul{margin:6px 0 0;padding-left:18px;font-size:.85rem;line-height:1.55;color:#d8e8dd}
+.pillar ul li{margin-bottom:3px}
+
+.hint-box{
+  margin-top:12px;padding:12px 16px;border-radius:10px;font-size:.92rem;line-height:1.6;
+  background:rgba(214,172,88,.1);border-left:3px solid var(--gold);color:#e4d3ae;animation:fadeUp .3s;
+}
+.award-row{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px dashed rgba(214,172,88,.3)}
+.award-row>span{font-size:.82rem;color:#c9b48c;letter-spacing:.06em}
+.award-btn{
+  padding:9px 16px;border-radius:9px;cursor:pointer;font-size:.82rem;font-weight:700;
+  background:linear-gradient(180deg,#8c2a30,#601F24);border:1.5px solid var(--gold);color:#ffeec4;transition:.18s;
+}
+.award-btn:hover:not(:disabled){box-shadow:0 0 20px rgba(214,172,88,.6);transform:translateY(-2px)}
+.award-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ============================================================
+   CÂU HỎI THƯỞNG
+   ============================================================ */
+.bonus-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+@media (max-width:900px){.bonus-grid{grid-template-columns:1fr}}
+.bonus-card{
+  padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(73,50,41,.8),rgba(36,24,21,.95));
+  border:1.6px solid rgba(214,172,88,.35);display:flex;flex-direction:column;gap:9px;
+}
+.bonus-team{
+  font-family:var(--serif);font-size:.94rem;letter-spacing:.1em;font-weight:800;
+  color:#1a100e;background:var(--tc,#D6AC58);padding:4px 12px;border-radius:20px;align-self:flex-start;
+}
+.bonus-q{font-size:.94rem;line-height:1.5;color:#eddcbb}
+.bonus-a{
+  font-size:.86rem;line-height:1.55;color:#a9e8c4;padding:9px 12px;border-radius:9px;
+  background:rgba(38,155,103,.14);border-left:3px solid var(--green);
+}
+.bonus-card .award-btn{align-self:flex-start}
+.bonus-card .ghost-btn{align-self:flex-start}
+
+/* ============================================================
+   KẾT QUẢ
+   ============================================================ */
+.results{max-width:860px;margin:0 auto;text-align:center}
+.results h2{
+  font-family:var(--serif);font-size:clamp(1.3rem,2.8vw,2rem);letter-spacing:.11em;
+  color:var(--gold-l);margin:0 0 4px;text-shadow:0 0 30px rgba(214,172,88,.5);
+}
+.results .slogan{font-size:1rem;letter-spacing:.22em;color:#e0bf7f;margin:6px 0 2px;font-weight:700}
+.results .slogan2{font-size:.86rem;letter-spacing:.18em;color:#b39a72;margin:0 0 20px}
+.results-seals{display:flex;justify-content:center;gap:22px;margin-bottom:20px;color:var(--gold)}
+.results-seals .seal-svg{width:60px;height:60px;filter:drop-shadow(0 0 16px rgba(214,172,88,.7));animation:sealPop .9s ease}
+.ranking{list-style:none;padding:0;margin:0 auto 24px;max-width:640px;display:flex;flex-direction:column;gap:9px}
+.rank-item{
+  display:flex;align-items:center;gap:13px;padding:13px 18px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(73,50,41,.85),rgba(36,24,21,.95));
+  border:1.6px solid rgba(214,172,88,.35);
+}
+.rank-item.first{border-color:var(--gold);background:linear-gradient(180deg,rgba(96,31,36,.85),rgba(51,26,26,.95));box-shadow:0 0 30px rgba(214,172,88,.4)}
+.rank-medal{font-size:1.4rem;width:38px;text-align:center}
+.rank-name{flex:1;text-align:left;font-size:1.02rem;font-weight:700}
+.rank-score{font-family:var(--serif);font-size:1.45rem;font-weight:800;color:var(--gold-l)}
+
+/* ============================================================
+   OVERLAY / TOAST
+   ============================================================ */
+#overlay{
+  position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(circle at 50% 45%,rgba(36,24,21,.86),rgba(10,6,5,.96));
+  backdrop-filter:blur(3px);animation:fadeIn .25s ease;
+}
+#overlay.hidden{display:none}
+.overlay-box{
+  max-width:820px;width:100%;max-height:88vh;overflow:auto;text-align:center;padding:32px 38px;
+  border-radius:18px;background:linear-gradient(180deg,rgba(60,42,35,.97),rgba(26,16,14,.99));
+  border:2px solid var(--gold);box-shadow:0 0 70px rgba(214,172,88,.35),var(--shadow);
+  animation:zoomIn .35s cubic-bezier(.2,.9,.3,1.2);
+}
+.overlay-box h2{font-family:var(--serif);letter-spacing:.13em;color:var(--gold-l);font-size:1.42rem;margin:6px 0 10px}
+.overlay-box p{font-size:.98rem;line-height:1.7;color:#dcc9a4;margin:10px 0}
+.seal-big{color:var(--gold);margin-bottom:6px}
+.seal-big .seal-svg{width:146px;height:146px;filter:drop-shadow(0 0 34px rgba(214,172,88,.85));animation:sealZoom 1s cubic-bezier(.2,.9,.3,1.15)}
+.seal-name{
+  display:inline-block;font-family:var(--serif);font-size:1.1rem;letter-spacing:.16em;color:#ffeec4;
+  background:linear-gradient(180deg,#8c2a30,#601F24);border:1.6px solid var(--gold);border-radius:30px;
+  padding:6px 24px;margin:8px 0 14px;box-shadow:0 0 26px rgba(214,172,88,.5);
+}
+.seal-msg{font-style:italic;color:#cbb894;max-width:640px;margin:0 auto 20px}
+.help-list{text-align:left;max-width:640px;margin:0 auto 20px;padding-left:20px;line-height:1.78;color:#dcc9a4;font-size:.94rem}
+.help-list li{margin-bottom:6px}
+.help-list b{color:var(--gold-l)}
+
+#toast{
+  position:fixed;top:76px;left:50%;transform:translate(-50%,-18px);z-index:120;
+  padding:11px 24px;border-radius:10px;font-size:.9rem;font-weight:600;
+  background:linear-gradient(180deg,#3c2a23,#241815);border:1.6px solid var(--gold);color:var(--gold-l);
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;max-width:80vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.warn{border-color:var(--red);color:#ffb4a0;background:linear-gradient(180deg,#4a1e1e,#241815)}
+#toast.ok{border-color:var(--green);color:#9df3c8;background:linear-gradient(180deg,#1c4433,#241815)}
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes sealZoom{0%{opacity:0;transform:scale(.25) rotate(-25deg)}60%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sealPop{0%{transform:scale(.6)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes pulseOk{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes floatUp{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.42}}
+@keyframes hotPulse{0%{box-shadow:0 0 0 0 rgba(214,172,88,.6)}70%{box-shadow:0 0 0 14px rgba(214,172,88,0)}100%{box-shadow:0 0 0 0 rgba(214,172,88,0)}}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:980px){
+  #main{flex-direction:column}
+  #sidebar{
+    width:auto;flex:0 0 auto;flex-direction:row;flex-wrap:wrap;align-items:center;
+    border-left:none;border-top:2px solid rgba(214,172,88,.5);padding:9px 10px;
+  }
+  #sidebar h3{display:none}
+  #teamList{flex-direction:row;flex:1;gap:7px;overflow-x:auto}
+  .team-card{min-width:150px}
+  .side-actions{flex-direction:row;padding-top:0;border-top:none}
+  .side-actions button{padding:7px 10px}
+  .brand h1{font-size:.82rem}
+  .brand p{display:none}
+  #timer{font-size:1.1rem;min-width:82px}
+}
+@media (max-width:760px){
+  .sealbar{display:none}
+  #stage{padding:11px}
+  .q-text{font-size:1.02rem}
+  .overlay-box{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ================= THANH TRÊN ================= -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M32 6 L36 20 L28 20 Z" fill="currentColor"/>
+          <path d="M32 58 L28 44 L36 44 Z" fill="currentColor"/>
+          <path d="M6 32 L20 28 L20 36 Z" fill="currentColor"/>
+          <path d="M58 32 L44 36 L44 28 Z" fill="currentColor"/>
+          <circle cx="32" cy="32" r="4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <h1>HÀNH TRÌNH GIẢI MÃ</h1>
+        <p id="missionLabel">3 Ấn chiến thắng Đại Việt · 1075–1077</p>
+      </div>
+    </div>
+
+    <div class="sealbar" id="sealBar"></div>
+
+    <div class="tools">
+      <div id="timer">--:--</div>
+      <button class="icon-btn" id="btnPause" title="Tạm dừng / tiếp tục đồng hồ (P)">⏸</button>
+      <button class="icon-btn" id="btnSound" title="Bật / tắt âm thanh">🔊</button>
+      <button class="icon-btn" id="btnFx" title="Bật / tắt hiệu ứng">✨</button>
+      <button class="icon-btn" id="btnFull" title="Toàn màn hình (F)">⛶</button>
+      <button class="icon-btn" id="btnHelp" title="Hướng dẫn chơi">?</button>
+    </div>
+  </header>
+
+  <!-- ================= THÂN ================= -->
+  <div id="main">
+    <main id="stage">
+
+      <!-- ---------- MÀN HÌNH MỞ ĐẦU ---------- -->
+      <section id="screen-intro" class="screen active">
+        <div class="intro">
+          <div class="intro-seals" id="introSeals"></div>
+          <h1 class="intro-title">HÀNH TRÌNH GIẢI MÃ</h1>
+          <h2 class="intro-sub">3 ẤN CHIẾN THẮNG ĐẠI VIỆT</h2>
+          <div class="intro-era">CUỘC KHÁNG CHIẾN CHỐNG TỐNG · 1075 – 1077</div>
+          <div class="scroll-card">
+            “Đại Việt đang đứng trước nguy cơ xâm lược. Bốn đội quân trí tuệ cùng tham gia giải mã các mật lệnh lịch sử.
+            Hãy vận dụng trí tuệ, bản lĩnh và kiến thức để thu thập ba chiếc ấn và mở khóa bí quyết chiến thắng!”
+          </div>
+          <div class="intro-actions">
+            <button class="btn btn-primary" id="btnIntroStart">BẮT ĐẦU</button>
+            <button class="btn" id="btnIntroHelp">HƯỚNG DẪN CHƠI</button>
+          </div>
+          <div class="intro-note" id="introNote"></div>
+        </div>
+      </section>
+
+      <!-- ---------- THIẾT LẬP ĐỘI ---------- -->
+      <section id="screen-setup" class="screen">
+        <div class="setup card">
+          <h2>THIẾT LẬP 4 ĐỘI QUÂN TRÍ TUỆ</h2>
+          <p class="sub">Đổi tên đội nếu cần · Bấm vào thẻ đội ở bảng điểm để chọn đội đang có lượt</p>
+          <div id="nameInputs"></div>
+          <div class="row-btns">
+            <button class="btn btn-primary" id="btnStartGame">BẮT ĐẦU CHIẾN DỊCH →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- MÀN CHƠI ---------- -->
+      <section id="screen-game" class="screen">
+        <div class="mission-head">
+          <h2 id="missionTitle">NHIỆM VỤ</h2>
+          <div class="mission-tools">
+            <button class="ghost-btn" id="btnSwitch">⇄ CHUYỂN ĐỘI</button>
+            <button class="ghost-btn" id="btnRevealAnswer">👁 XEM ĐÁP ÁN</button>
+          </div>
+        </div>
+        <div id="missionBody"></div>
+      </section>
+
+      <!-- ---------- KẾT QUẢ ---------- -->
+      <section id="screen-results" class="screen">
+        <div class="results">
+          <div class="results-seals" id="resultSeals"></div>
+          <h2>BA ẤN HỢP NHẤT – CHIẾN THẮNG ĐẠI VIỆT</h2>
+          <p class="slogan">CHỦ ĐỘNG – VỮNG CHẮC – LINH HOẠT</p>
+          <p class="slogan2">TRÍ TUỆ – ĐOÀN KẾT – BẢN LĨNH</p>
+          <ul class="ranking" id="rankingList"></ul>
+          <button class="btn btn-primary" id="btnPlayAgain">CHƠI LẠI TỪ ĐẦU</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ---------- BẢNG ĐIỂM ---------- -->
+    <aside id="sidebar">
+      <h3>BẢNG ĐIỂM 4 ĐỘI</h3>
+      <div id="teamList"></div>
+      <div class="side-actions">
+        <button id="btnResetScore">ĐẶT LẠI ĐIỂM</button>
+        <button id="btnRestart">CHƠI LẠI</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="overlay" class="hidden"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   0. TIỆN ÍCH
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============================================================
+   1. ÂM THANH
+   ============================================================ */
+let actx = null;
+function beep(freq, dur, type, gain, delay){
+  if(!state.sound) return;
+  try{
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + (delay || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.06, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+const sfxClick   = () => beep(420, 0.05, 'square', 0.028);
+const sfxCorrect = () => { beep(660, 0.13, 'triangle', 0.07); beep(990, 0.2, 'triangle', 0.06, 0.1); };
+const sfxWrong   = () => { beep(200, 0.22, 'sawtooth', 0.045); beep(150, 0.28, 'sawtooth', 0.04, 0.12); };
+const sfxSeal    = () => { [523,659,784,1046].forEach((f,i)=>beep(f,0.4,'sine',0.055,i*0.13)); };
+
+/* ============================================================
+   2. TRẠNG THÁI
+   ============================================================ */
+const LS_KEY = 'giaima_1075_1077_v3';
+const TEAM_COLORS = ['#C94C4C','#D6AC58','#269B67','#5A8FD6'];
+const DEFAULT_NAMES = ['Đội 1','Đội 2','Đội 3','Đội 4'];
+
+const state = {
+  teams: DEFAULT_NAMES.map((n,i) => ({ name:n, score:0, correct:0, wrong:0, color:TEAM_COLORS[i] })),
+  active: 0,
+  turnIdx: 0,
+  solved: {},
+  seals: [false,false,false],
+  sound: true,
+  fx: true
+};
+
+function saveState(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      teams: state.teams, active: state.active, turnIdx: state.turnIdx,
+      solved: state.solved, seals: state.seals, sound: state.sound, fx: state.fx
+    }));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.teams) || d.teams.length !== 4) return false;
+    state.teams = d.teams.map((t,i) => ({
+      name: String(t.name || DEFAULT_NAMES[i]),
+      score: Number(t.score) || 0,
+      correct: Number(t.correct) || 0,
+      wrong: Number(t.wrong) || 0,
+      color: TEAM_COLORS[i]
+    }));
+    state.active  = Math.min(Number(d.active) || 0, 3);
+    state.turnIdx = Number(d.turnIdx) || 0;
+    state.solved  = d.solved || {};
+    state.seals   = Array.isArray(d.seals) ? d.seals : [false,false,false];
+    state.sound   = d.sound !== false;
+    state.fx      = d.fx !== false;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ============================================================
+   3. HÌNH ẤN
+   ============================================================ */
+const SEAL_LABELS = ['I','II','III'];
+function sealSVG(label){
+  const fs = label.length > 2 ? 19 : (label.length > 1 ? 22 : 26);
+  return `<svg viewBox="0 0 100 100" class="seal-svg" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
+    <circle cx="50" cy="50" r="39.5" fill="rgba(96,31,36,.82)" stroke="currentColor" stroke-width="1.4"/>
+    <circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 4"/>
+    <text x="50" y="59" text-anchor="middle" font-family="Georgia,serif" font-weight="bold"
+          font-size="${fs}" fill="currentColor">${label}</text>
+  </svg>`;
+}
+
+/* ============================================================
+   4. ĐỒNG HỒ
+   ============================================================ */
+const timer = { remain:0, total:0, running:false, id:null };
+
+function setTimer(sec){
+  clearInterval(timer.id);
+  timer.total = sec; timer.remain = sec; timer.running = true;
+  const el = $('#timer');
+  el.classList.remove('timeup');
+  $('#btnPause').textContent = '⏸';
+  updateTimerUI();
+  timer.id = setInterval(() => {
+    if(!timer.running) return;
+    timer.remain -= 0.25;
+    if(timer.remain <= 0){
+      timer.remain = 0; timer.running = false;
+      clearInterval(timer.id); timer.id = null;
+      onTimeUp();
+    }
+    updateTimerUI();
+  }, 250);
+}
+function updateTimerUI(){
+  const s = Math.max(0, Math.ceil(timer.remain));
+  const m = Math.floor(s/60), r = s%60;
+  const el = $('#timer');
+  el.textContent = String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
+  el.classList.toggle('low', timer.remain <= 20 && timer.remain > 0);
+}
+function stopTimer(){
+  clearInterval(timer.id); timer.id = null; timer.running = false;
+  $('#timer').textContent = '--:--';
+  $('#timer').classList.remove('low','timeup');
+}
+function onTimeUp(){
+  $('#timer').classList.add('timeup');
+  toast('⏰ HẾT THỜI GIAN NHIỆM VỤ – MC chủ động chốt đáp án và chuyển bước.', 'warn');
+  beep(220, 0.5, 'sine', 0.05);
+}
+function togglePause(){
+  if(timer.remain <= 0){ toast('Đồng hồ đã hết. Hãy chuyển sang bước tiếp theo.', 'warn'); return; }
+  timer.running = !timer.running;
+  $('#btnPause').textContent = timer.running ? '⏸' : '▶';
+  toast(timer.running ? '▶ Tiếp tục tính giờ' : '⏸ Đã tạm dừng đồng hồ', 'info');
+}
+
+/* ============================================================
+   5. TOAST / OVERLAY
+   ============================================================ */
+let toastTimer = null;
+function toast(msg, type){
+  let t = $('#toast');
+  if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.className = 'show ' + (type || 'info');
+  t.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+}
+function showOverlay(html, actions){
+  const ov = $('#overlay');
+  ov.innerHTML = `<div class="overlay-box">${html}</div>`;
+  ov.classList.remove('hidden');
+  $$('[data-act]', ov).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fn = actions && actions[btn.dataset.act];
+      if(fn) fn();
+    });
+  });
+}
+function hideOverlay(){
+  const ov = $('#overlay');
+  ov.classList.add('hidden');
+  ov.innerHTML = '';
+}
+
+/* ============================================================
+   6. BẢNG ĐIỂM
+   ============================================================ */
+function renderTeams(){
+  const list = $('#teamList');
+  if(!list) return;
+  list.innerHTML = state.teams.map((t,i) => `
+    <button class="team-card ${i===state.active?'active':''}" data-team="${i}">
+      <span class="team-badge" style="--tc:${t.color}">${i+1}</span>
+      <span class="team-info">
+        <span class="team-name">${esc(t.name)}</span>
+        <span class="team-meta">✓ ${t.correct} · ✗ ${t.wrong}</span>
+      </span>
+      <span class="team-score">${t.score}</span>
+    </button>`).join('');
+  $$('.team-card', list).forEach(el => {
+    el.addEventListener('click', () => {
+      state.active = Number(el.dataset.team);
+      renderTeams(); saveState(); sfxClick();
+    });
+  });
+}
+
+function floatPoints(idx, pts){
+  const cards = $$('.team-card');
+  const card = cards[idx];
+  if(!card) return;
+  const f = document.createElement('div');
+  f.className = 'float-pts';
+  f.textContent = '+' + pts;
+  card.appendChild(f);
+  setTimeout(() => f.remove(), 1150);
+}
+
+function awardPoints(pts, id){
+  if(id && state.solved[id]) return false;
+  if(id) state.solved[id] = true;
+  const t = state.teams[state.active];
+  t.score += pts; t.correct++;
+  floatPoints(state.active, pts);
+  renderTeams(); saveState();
+  return true;
+}
+function registerWrong(){
+  state.teams[state.active].wrong++;
+  renderTeams(); saveState();
+}
+function nextTeam(){
+  state.active = (state.active + 1) % state.teams.length;
+  renderTeams(); saveState();
+}
+function beginTurn(){
+  state.active = state.turnIdx % state.teams.length;
+  state.turnIdx++;
+  renderTeams(); saveState();
+}
+
+/* ============================================================
+   7. THANH ẤN
+   ============================================================ */
+function renderSealBar(){
+  const bar = $('#sealBar');
+  if(!bar) return;
+  bar.innerHTML = state.seals.map((on,i) => `
+    <div class="seal-slot ${on?'on':''}">
+      ${sealSVG(SEAL_LABELS[i])}
+      <span>ẤN ${SEAL_LABELS[i]}</span>
+    </div>`).join('');
+}
+function renderAllSeals(){
+  const intro = $('#introSeals');
+  if(intro) intro.innerHTML = SEAL_LABELS.map(l => sealSVG(l)).join('');
+  const res = $('#resultSeals');
+  if(res) res.innerHTML = SEAL_LABELS.map(l => sealSVG(l)).join('');
+}
+
+/* ============================================================
+   8. HÌNH MINH HỌA SVG
+   ============================================================ */
+const ART = {
+  default:`<rect width="400" height="300" fill="#2a1c17"/>
+    <circle cx="200" cy="150" r="72" fill="none" stroke="#D6AC58" stroke-width="3" opacity=".45"/>
+    <circle cx="200" cy="150" r="46" fill="none" stroke="#D6AC58" stroke-width="1.6" opacity=".3"/>`,
+
+  compare:`<rect width="400" height="300" fill="#1d1512"/>
+    <rect x="0" y="0" width="196" height="300" fill="#2a1815"/>
+    <rect x="204" y="0" width="196" height="300" fill="#152a1f"/>
+    <line x1="200" y1="0" x2="200" y2="300" stroke="#D6AC58" stroke-width="2"/>
+    <text x="98" y="40" text-anchor="middle" fill="#E08A8A" font-size="18" font-family="Georgia" letter-spacing="2">NHÀ TỐNG</text>
+    <text x="302" y="40" text-anchor="middle" fill="#8BE0B4" font-size="18" font-family="Georgia" letter-spacing="2">ĐẠI VIỆT</text>
+    <circle cx="98" cy="112" r="24" fill="none" stroke="#C94C4C" stroke-width="4"/>
+    <rect x="90" y="104" width="16" height="16" fill="none" stroke="#C94C4C" stroke-width="3"/>
+    <path d="M58 182 l40 -28 l40 28 l-40 28 z" fill="#C94C4C" opacity=".33"/>
+    <path d="M72 214 l26 -16 l26 16 l-26 16 z" fill="#C94C4C" opacity=".22"/>
+    <text x="98" y="272" text-anchor="middle" fill="#E08A8A" font-size="12" font-family="Georgia">Khó khăn nội bộ</text>
+    <path d="M302 78 l46 18 v46 q0 46 -46 66 q-46 -20 -46 -66 v-46 z" fill="#269B67" opacity=".28" stroke="#8BE0B4" stroke-width="3"/>
+    <path d="M302 118 l15 28 h-30 z" fill="#F2D89A"/>
+    <text x="302" y="272" text-anchor="middle" fill="#8BE0B4" font-size="12" font-family="Georgia">Ổn định, hùng mạnh</text>`,
+
+  ambition:`<rect width="400" height="300" fill="#231814"/>
+    <rect x="0" y="232" width="400" height="68" fill="#3a2a20"/>
+    <g transform="translate(252,118)">
+      <rect x="0" y="42" width="112" height="72" fill="#4a3527" stroke="#D6AC58" stroke-width="2"/>
+      <path d="M-8 42 h128 l-15 -19 h-98 z" fill="#601F24" stroke="#D6AC58" stroke-width="2"/>
+      <path d="M46 114 v-32 h22 v32 z" fill="#D6AC58" opacity=".6"/>
+      <text x="56" y="28" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia" letter-spacing="1">UNG CHÂU</text>
+    </g>
+    <g transform="translate(58,126)">
+      <path d="M0 20 q32 -24 64 0 l10 72 q-42 20 -84 0 z" fill="#8a6a3a" stroke="#D6AC58" stroke-width="2"/>
+      <path d="M15 20 q17 -15 34 0" fill="none" stroke="#D6AC58" stroke-width="3"/>
+      <text x="32" y="72" text-anchor="middle" fill="#F2D89A" font-size="22" font-family="Georgia">$</text>
+    </g>
+    <g transform="translate(150,186)" fill="#C94C4C" opacity=".85">
+      <path d="M0 0 l11 28 h-22 z"/><path d="M26 0 l11 28 h-22 z"/><path d="M52 0 l11 28 h-22 z"/>
+    </g>
+    <text x="200" y="276" text-anchor="middle" fill="#c9b48c" font-size="12" font-family="Georgia" letter-spacing="2">VƠ VÉT · KHỦNG HOẢNG · THỊ UY</text>`,
+
+  shield:`<rect width="400" height="300" fill="#1b2a22"/>
+    <path d="M200 34 l92 34 v88 q0 88 -92 118 q-92 -30 -92 -118 v-88 z" fill="#269B67" opacity=".28" stroke="#D6AC58" stroke-width="3"/>
+    <path d="M200 82 l56 22 v54 q0 56 -56 76 q-56 -20 -56 -76 v-54 z" fill="none" stroke="#8BE0B4" stroke-width="2" opacity=".65"/>
+    <circle cx="200" cy="150" r="27" fill="none" stroke="#F2D89A" stroke-width="3"/>
+    <text x="200" y="160" text-anchor="middle" fill="#F2D89A" font-size="26" font-family="Georgia">LÝ</text>
+    <text x="200" y="276" text-anchor="middle" fill="#8BE0B4" font-size="13" font-family="Georgia" letter-spacing="2">VƯƠNG QUỐC ĐẠI VIỆT</text>`,
+
+  portrait:`<rect width="400" height="300" fill="#241815"/>
+    <circle cx="200" cy="128" r="86" fill="#493229" opacity=".55"/>
+    <path d="M86 300 q0 -84 114 -84 q114 0 114 84 z" fill="#601F24" stroke="#D6AC58" stroke-width="2"/>
+    <ellipse cx="200" cy="122" rx="45" ry="53" fill="#c9a87c"/>
+    <path d="M153 110 q47 -68 94 0 z" fill="#8a6a3a" stroke="#D6AC58" stroke-width="2.5"/>
+    <rect x="149" y="106" width="102" height="12" rx="5" fill="#D6AC58"/>
+    <path d="M200 60 v-18" stroke="#D6AC58" stroke-width="4"/>
+    <path d="M177 152 q23 30 46 0 q-5 26 -23 26 q-18 0 -23 -26 z" fill="#3a2a20"/>
+    <text x="200" y="288" text-anchor="middle" fill="#F2D89A" font-size="17" font-family="Georgia" letter-spacing="3">LÝ THƯỜNG KIỆT</text>`,
+
+  quote:`<rect width="400" height="300" fill="#2a1d17"/>
+    <g transform="translate(52,62)">
+      <rect x="0" y="0" width="296" height="168" rx="8" fill="#E9D7B5" opacity=".93"/>
+      <rect x="-11" y="-11" width="22" height="190" rx="9" fill="#8a6a3a"/>
+      <rect x="285" y="-11" width="22" height="190" rx="9" fill="#8a6a3a"/>
+      <text x="148" y="50" text-anchor="middle" fill="#601F24" font-size="16" font-family="Georgia">Ngồi yên đợi giặc,</text>
+      <text x="148" y="82" text-anchor="middle" fill="#601F24" font-size="16" font-family="Georgia">không bằng đem quân</text>
+      <text x="148" y="130" text-anchor="middle" fill="#C94C4C" font-size="32" font-family="Georgia" font-weight="bold">?</text>
+    </g>
+    <text x="200" y="274" text-anchor="middle" fill="#c9b48c" font-size="12" font-family="Georgia" letter-spacing="2">MẬT THƯ QUÂN SỰ</text>`,
+
+  cammap:`<rect width="400" height="300" fill="#1f1712"/>
+    <path d="M0 244 q100 -22 200 0 t200 0" stroke="#3b7385" stroke-width="14" fill="none" opacity=".6"/>
+    <path d="M70 236 q50 -70 122 -92 t128 -76" stroke="#C94C4C" stroke-width="3" stroke-dasharray="9 6" fill="none"/>
+    <g fill="#601F24" stroke="#D6AC58" stroke-width="2">
+      <circle cx="86" cy="232" r="12"/><circle cx="188" cy="146" r="12"/><circle cx="316" cy="72" r="12"/>
+    </g>
+    <text x="86" y="270" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">KHÂM CHÂU</text>
+    <text x="188" y="186" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">LIÊM CHÂU</text>
+    <text x="316" y="52" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">UNG CHÂU</text>
+    <text x="200" y="34" text-anchor="middle" fill="#c9b48c" font-size="11" font-family="Georgia" letter-spacing="2">HƯỚNG TIẾN CÔNG</text>`,
+
+  timeline1075:`<rect width="400" height="300" fill="#221814"/>
+    <line x1="40" y1="170" x2="360" y2="170" stroke="#D6AC58" stroke-width="3"/>
+    <g fill="#601F24" stroke="#D6AC58" stroke-width="2">
+      <circle cx="90" cy="170" r="10"/><circle cx="200" cy="170" r="10"/><circle cx="310" cy="170" r="10"/>
+    </g>
+    <text x="90" y="140" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">10/1075</text>
+    <text x="90" y="204" text-anchor="middle" fill="#c9b48c" font-size="11" font-family="Georgia">XUẤT QUÂN</text>
+    <text x="200" y="140" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">1/3/1076</text>
+    <text x="200" y="204" text-anchor="middle" fill="#c9b48c" font-size="11" font-family="Georgia">UNG CHÂU</text>
+    <text x="310" y="140" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">1076</text>
+    <text x="310" y="204" text-anchor="middle" fill="#c9b48c" font-size="11" font-family="Georgia">RÚT VỀ</text>
+    <text x="200" y="264" text-anchor="middle" fill="#8f7c5f" font-size="12" font-family="Georgia" letter-spacing="2">DÒNG THỜI GIAN CHIẾN DỊCH</text>`,
+
+  ungchau:`<rect width="400" height="300" fill="#1d1512"/>
+    <rect x="96" y="150" width="208" height="110" fill="#4a3527" stroke="#D6AC58" stroke-width="2.5"/>
+    <path d="M84 150 h232 l-18 -22 h-196 z" fill="#601F24" stroke="#D6AC58" stroke-width="2.5"/>
+    <path d="M180 260 v-46 h40 v46 z" fill="#D6AC58" opacity=".55"/>
+    <g stroke="#C94C4C" stroke-width="3" fill="none">
+      <path d="M60 120 q60 -70 140 -60"/><path d="M340 120 q-60 -70 -140 -60"/>
+    </g>
+    <path d="M196 60 l-12 18 h24 z" fill="#C94C4C"/>
+    <path d="M204 60 l12 18 h-24 z" fill="#C94C4C"/>
+    <text x="200" y="106" text-anchor="middle" fill="#ffb4a0" font-size="22" font-family="Georgia" font-weight="bold">42</text>
+    <text x="200" y="126" text-anchor="middle" fill="#c9b48c" font-size="11" font-family="Georgia" letter-spacing="1">NGÀY ĐÊM</text>
+    <text x="200" y="286" text-anchor="middle" fill="#F2D89A" font-size="13" font-family="Georgia" letter-spacing="2">THÀNH UNG CHÂU</text>`,
+
+  timeline:`<rect width="400" height="300" fill="#221814"/>
+    <line x1="46" y1="150" x2="354" y2="150" stroke="#D6AC58" stroke-width="3"/>
+    <g fill="#601F24" stroke="#D6AC58" stroke-width="2">
+      <circle cx="110" cy="150" r="12"/><circle cx="270" cy="150" r="12"/>
+    </g>
+    <text x="110" y="118" text-anchor="middle" fill="#F2D89A" font-size="14" font-family="Georgia">1075</text>
+    <text x="270" y="118" text-anchor="middle" fill="#F2D89A" font-size="14" font-family="Georgia">1076</text>
+    <text x="270" y="188" text-anchor="middle" fill="#8BE0B4" font-size="13" font-family="Georgia">PHÒNG TUYẾN</text>
+    <text x="200" y="248" text-anchor="middle" fill="#c9b48c" font-size="12" font-family="Georgia" letter-spacing="2">SÔNG NHƯ NGUYỆT</text>`,
+
+  length:`<rect width="400" height="300" fill="#1f1712"/>
+    <path d="M40 200 q80 -40 160 0 t160 0" stroke="#3b7385" stroke-width="16" fill="none" opacity=".7"/>
+    <g fill="#601F24" stroke="#D6AC58" stroke-width="2">
+      <circle cx="82" cy="176" r="10"/><circle cx="318" cy="176" r="10"/>
+    </g>
+    <line x1="82" y1="212" x2="318" y2="212" stroke="#F2D89A" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M82 212 l14 -6 v12 z" fill="#F2D89A"/><path d="M318 212 l-14 -6 v12 z" fill="#F2D89A"/>
+    <text x="200" y="240" text-anchor="middle" fill="#F2D89A" font-size="18" font-family="Georgia">~30 km</text>
+    <text x="82" y="146" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">TAM ĐẢO</text>
+    <text x="318" y="146" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia">VẠN XUÂN</text>`,
+
+  roadart:`<rect width="400" height="300" fill="#20160f"/>
+    <path d="M150 0 L150 300 M250 0 L250 300 M350 0 L350 300" stroke="#a58a5c" stroke-width="4" stroke-dasharray="12 10" opacity=".75"/>
+    <rect x="60" y="176" width="280" height="22" fill="#a07a3e" stroke="#D6AC58" stroke-width="2"/>
+    <rect x="60" y="150" width="280" height="24" fill="#3a2b1c" stroke="#D6AC58" stroke-width="1.6"/>
+    <g stroke="#C94C4C" stroke-width="6" stroke-linecap="round">
+      <path d="M180 122 l40 40"/><path d="M220 122 l-40 40"/>
+    </g>
+    <text x="200" y="272" text-anchor="middle" fill="#F2D89A" font-size="13" font-family="Georgia" letter-spacing="2">KHÓA CHẶT ĐƯỜNG BỘ</text>`,
+
+  dongkenh:`<rect width="400" height="300" fill="#12222a"/>
+    <path d="M0 200 q100 -26 200 0 t200 0 v100 h-400 z" fill="#1d3a45"/>
+    <g transform="translate(60,150)">
+      <path d="M0 30 L96 30 L76 54 L18 54 Z" fill="#8a6a3a" stroke="#D6AC58" stroke-width="2"/>
+      <path d="M48 30 V-14" stroke="#D6AC58" stroke-width="3"/>
+      <path d="M48 -12 L84 8 L48 16 Z" fill="#D6AC58" opacity=".85"/>
+    </g>
+    <g transform="translate(240,166)" opacity=".8">
+      <path d="M0 26 L70 26 L54 44 L14 44 Z" fill="#4a3527" stroke="#7a6142" stroke-width="2"/>
+      <path d="M34 26 V-6" stroke="#7a6142" stroke-width="3"/>
+    </g>
+    <text x="200" y="272" text-anchor="middle" fill="#9fd3de" font-size="14" font-family="Georgia" letter-spacing="2">TRẬN ĐÔNG KÊNH</text>`,
+
+  poem:`<rect width="400" height="300" fill="#12101c"/>
+    <circle cx="320" cy="60" r="24" fill="#F2D89A" opacity=".55"/>
+    <g fill="#1d1a2a" stroke="#3a3450" stroke-width="1.6">
+      <path d="M40 300 V150 h120 v150 z"/>
+      <path d="M28 150 l72 -46 l72 46 z"/>
+    </g>
+    <g transform="translate(64,168)">
+      <rect x="0" y="0" width="72" height="98" rx="5" fill="#E9D7B5" opacity=".94"/>
+      <path d="M14 22 h44 M14 40 h44 M14 58 h32 M14 76 h38" stroke="#601F24" stroke-width="3"/>
+    </g>
+    <text x="280" y="170" text-anchor="middle" fill="#F2D89A" font-size="14" font-family="Georgia" letter-spacing="2">NAM QUỐC</text>
+    <text x="280" y="194" text-anchor="middle" fill="#F2D89A" font-size="14" font-family="Georgia" letter-spacing="2">SƠN HÀ</text>
+    <text x="200" y="282" text-anchor="middle" fill="#a08a68" font-size="12" font-family="Georgia" letter-spacing="2">GIỮA ĐÊM KHUYA</text>`,
+
+  nightraid:`<rect width="400" height="300" fill="#0e1520"/>
+    <g fill="#F2D89A" opacity=".85">
+      <circle cx="70" cy="80" r="7"/><circle cx="130" cy="60" r="5"/><circle cx="300" cy="70" r="6"/><circle cx="350" cy="110" r="4"/>
+    </g>
+    <g fill="#C94C4C" opacity=".7">
+      <circle cx="90" cy="220" r="16"/><circle cx="150" cy="236" r="14"/><circle cx="210" cy="220" r="16"/>
+    </g>
+    <g fill="#269B67" opacity=".75">
+      <circle cx="260" cy="240" r="14"/><circle cx="320" cy="224" r="16"/>
+    </g>
+    <path d="M60 268 q140 -30 280 0" stroke="#3a2a20" stroke-width="10" fill="none"/>
+    <text x="200" y="290" text-anchor="middle" fill="#ffb4a0" font-size="13" font-family="Georgia" letter-spacing="2">TINH THẦN CHIẾN ĐẤU</text>`,
+
+  stele:`<rect width="400" height="300" fill="#1c1712"/>
+    <rect x="120" y="60" width="160" height="180" rx="6" fill="#4a4038" stroke="#D6AC58" stroke-width="3"/>
+    <path d="M120 60 q80 -34 160 0 z" fill="#5c5045" stroke="#D6AC58" stroke-width="3"/>
+    <path d="M156 106 h88 M156 134 h88 M156 162 h64 M156 190 h80" stroke="#D6AC58" stroke-width="3" opacity=".7"/>
+    <rect x="90" y="240" width="220" height="18" fill="#3a3028" stroke="#D6AC58" stroke-width="2"/>
+    <text x="200" y="284" text-anchor="middle" fill="#F2D89A" font-size="12" font-family="Georgia" letter-spacing="2">TUYÊN NGÔN ĐỘC LẬP</text>`,
+
+  sick:`<rect width="400" height="300" fill="#1e1a15"/>
+    <path d="M0 230 h400 v70 h-400 z" fill="#2f2a20"/>
+    <g fill="#6b5f4a" opacity=".9">
+      <path d="M60 230 q-18 -40 8 -56 q26 -16 40 8 q14 24 -6 48 z"/>
+      <path d="M150 234 q-14 -34 8 -48 q22 -14 34 6 q12 20 -6 42 z"/>
+      <path d="M250 230 q-18 -40 8 -56 q26 -16 40 8 q14 24 -6 48 z"/>
+    </g>
+    <g stroke="#7fb0c0" stroke-width="2.5" opacity=".55">
+      <path d="M40 40 l-10 24 M100 60 l-10 24 M160 34 l-10 24 M220 66 l-10 24 M280 44 l-10 24 M340 68 l-10 24"/>
+    </g>
+    <text x="200" y="286" text-anchor="middle" fill="#c9b48c" font-size="12" font-family="Georgia" letter-spacing="1">BẾ TẮC · BỆNH DỊCH · THIẾU LƯƠNG</text>`,
+
+  nightattack:`<rect width="400" height="300" fill="#10131c"/>
+    <circle cx="330" cy="56" r="20" fill="#F2D89A" opacity=".5"/>
+    <g fill="#C94C4C" opacity=".85">
+      <path d="M60 220 l16 -34 l16 34 z"/><path d="M120 226 l16 -34 l16 34 z"/><path d="M180 218 l16 -34 l16 34 z"/>
+    </g>
+    <g fill="#269B67" opacity=".85">
+      <path d="M260 226 l16 -34 l16 34 z"/><path d="M320 216 l16 -34 l16 34 z"/>
+    </g>
+    <path d="M40 250 h320" stroke="#3a2a20" stroke-width="8"/>
+    <g stroke="#F2D89A" stroke-width="3" opacity=".8">
+      <path d="M200 130 l-20 30 M200 130 l20 30 M200 130 v-26"/>
+    </g>
+    <text x="200" y="286" text-anchor="middle" fill="#8bf3bb" font-size="13" font-family="Georgia" letter-spacing="2">PHẢN CÔNG BẤT NGỜ</text>`,
+
+  dual:`<rect width="400" height="300" fill="#1b1a14"/>
+    <g transform="translate(120,150)">
+      <path d="M0 -70 l10 46 h-20 z" fill="#C94C4C"/>
+      <rect x="-5" y="-24" width="10" height="90" fill="#c9b48c"/>
+      <rect x="-26" y="58" width="52" height="10" rx="4" fill="#D6AC58"/>
+    </g>
+    <g transform="translate(280,150)">
+      <path d="M0 -40 q34 30 0 70 q-34 -40 0 -70 z" fill="#E9D7B5" opacity=".9"/>
+      <path d="M0 -18 q16 20 0 40 q-16 -20 0 -40 z" fill="#269B67"/>
+    </g>
+    <text x="200" y="272" text-anchor="middle" fill="#F2D89A" font-size="14" font-family="Georgia" letter-spacing="2">VỪA ĐÁNH – VỪA ĐÀM</text>`,
+
+  diplomacy:`<rect width="400" height="300" fill="#1a2018"/>
+    <rect x="60" y="180" width="280" height="12" rx="4" fill="#8a6a3a"/>
+    <g transform="translate(140,120)">
+      <circle cx="0" cy="-26" r="18" fill="#c9a87c"/>
+      <path d="M-24 60 q0 -50 24 -50 q24 0 24 50 z" fill="#601F24"/>
+    </g>
+    <g transform="translate(260,120)">
+      <circle cx="0" cy="-26" r="18" fill="#c9a87c"/>
+      <path d="M-24 60 q0 -50 24 -50 q24 0 24 50 z" fill="#493229"/>
+    </g>
+    <path d="M180 152 q20 -16 40 0" stroke="#D6AC58" stroke-width="3" fill="none"/>
+    <text x="200" y="272" text-anchor="middle" fill="#8BE0B4" font-size="14" font-family="Georgia" letter-spacing="2">SỨ GIẢ GIẢNG HÒA</text>`,
+
+  retreat:`<rect width="400" height="300" fill="#12222a"/>
+    <path d="M0 190 q100 -24 200 0 t200 0 v110 h-400 z" fill="#1d3a45"/>
+    <g fill="#8a6a3a" stroke="#D6AC58" stroke-width="2">
+      <path d="M40 190 L120 190 L104 212 L56 212 Z"/>
+      <path d="M170 206 L250 206 L234 228 L186 228 Z"/>
+      <path d="M290 186 L362 186 L348 206 L304 206 Z"/>
+    </g>
+    <g stroke="#D6AC58" stroke-width="2.5">
+      <path d="M80 190 V156"/><path d="M210 206 V172"/><path d="M326 186 V152"/>
+    </g>
+    <text x="200" y="272" text-anchor="middle" fill="#9fd3de" font-size="13" font-family="Georgia" letter-spacing="2">QUÂN TỐNG RÚT VỀ</text>`,
+
+  pillars:`<rect width="400" height="300" fill="#1a1410"/>
+    <g fill="#601F24" stroke="#D6AC58" stroke-width="2">
+      <rect x="40" y="90" width="80" height="160"/><rect x="160" y="90" width="80" height="160"/><rect x="280" y="90" width="80" height="160"/>
+    </g>
+    <g fill="#D6AC58" opacity=".6">
+      <rect x="30" y="80" width="100" height="14"/><rect x="150" y="80" width="100" height="14"/><rect x="270" y="80" width="100" height="14"/>
+    </g>
+    <text x="200" y="276" text-anchor="middle" fill="#F2D89A" font-size="13" font-family="Georgia" letter-spacing="2">BA TRỤ CỘT CHIẾN THẮNG</text>`
+};
+
+function art(key, caption){
+  const inner = ART[key] || ART.default;
+  return `<figure class="art">
+    <svg class="art-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>
+    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
+  </figure>`;
+}
+
+/* ============================================================
+   9. NGÂN HÀNG CÂU HỎI – TRÒ CHƠI 1 (8 câu)
+   ============================================================ */
+const Q1 = [
+  { id:'q1', tag:'Câu 1 · Tình báo chiến lược', art:'compare', caption:'So sánh Đế quốc Tống và Vương quốc Đại Việt',
+    q:'Nhà Tống trước cuộc chiến gặp những khó khăn nào?',
+    options:[
+      'Ngân khố cạn kiệt, cải cách Vương An Thạch thất bại, bị hai nước Liêu và Hạ uy hiếp.',
+      'Kinh tế phát triển mạnh, quân đội hùng hậu và không có đối thủ.',
+      'Quân đội không gặp bất kỳ khó khăn nào.',
+      'Đã thiết lập quan hệ hòa bình lâu dài với Đại Việt.'
+    ],
+    correct:0,
+    explain:'Nhà Tống gặp nhiều khó khăn nội bộ và chịu sức ép từ Liêu, Hạ; trong khi triều Lý ở Đại Việt phát triển ổn định, vương quốc hùng mạnh.' },
+
+  { id:'q2', tag:'Câu 2 · Giải mã tham vọng xâm lược', art:'ambition', caption:'Vơ vét của cải · giải quyết khủng hoảng · thị uy',
+    q:'Theo nội dung bài học, nhà Tống âm mưu xâm lược Đại Việt nhằm mục đích nào?',
+    options:[
+      'Vơ vét của cải, giải quyết khủng hoảng nội bộ, thị uy với Liêu – Hạ và đặt căn cứ hậu cần lớn tại Ung Châu.',
+      'Chỉ nhằm mở rộng giao thương với Đại Việt.',
+      'Chỉ nhằm bảo vệ biên giới phía nam của nhà Tống.',
+      'Nhằm giúp Đại Việt xây dựng phòng tuyến chống Liêu, Hạ.'
+    ],
+    correct:0,
+    explain:'Nhà Tống muốn vơ vét của cải, giải quyết khủng hoảng nội bộ, thị uy với Liêu – Hạ, đồng thời biến Ung Châu thành căn cứ hậu cần lớn cho cuộc xâm lược.' },
+
+  { id:'q3', tag:'Câu 3 · Tương quan lực lượng', art:'shield', caption:'Vương quốc Đại Việt dưới triều Lý',
+    q:'Tình hình Đại Việt dưới triều Lý được mô tả như thế nào?',
+    options:[
+      'Phát triển ổn định, vương quốc hùng mạnh.',
+      'Suy yếu, nội bộ triều đình chia rẽ sâu sắc.',
+      'Đang bị nhà Tống chiếm đóng hoàn toàn.',
+      'Đang khủng hoảng kinh tế trầm trọng.'
+    ],
+    correct:0,
+    explain:'Dưới triều Lý, Đại Việt phát triển ổn định và là một vương quốc hùng mạnh – đây là nền tảng quan trọng cho cuộc kháng chiến.' },
+
+  { id:'q4', tag:'Câu 4 · Nhận diện nhân vật lịch sử', art:'portrait', caption:'Chân dung Lý Thường Kiệt',
+    q:'Ai là người chỉ huy quân đội và gắn liền với tư tưởng “Tiên phát chế nhân”?',
+    options:['Lý Thường Kiệt.','Lý Kế Nguyên.','Quách Quỳ.','Tôn Đản.'],
+    correct:0,
+    explain:'Lý Thường Kiệt là người chỉ huy quân đội, gắn liền với tư tưởng “Tiên phát chế nhân” – chủ động tiến công trước để chặn mũi nhọn của giặc.' },
+
+  { id:'q5', tag:'Câu 5 · Giải mã tư tưởng quân sự', art:'quote', caption:'Mật thư quân sự',
+    q:'Hoàn thành câu nói:<br><em>“Ngồi yên đợi giặc, không bằng đem quân ______ để chặn mũi nhọn của giặc!”</em>',
+    options:['Rút lui.','Đánh trước.','Phòng thủ.','Giảng hòa.'],
+    correct:1,
+    explain:'Đó là tư tưởng <b>Tiên phát chế nhân</b> – chủ động tiến công trước để phá vỡ sự chuẩn bị xâm lược của đối phương.' },
+
+  { id:'q6', tag:'Câu 6 · Xác định địa danh', art:'cammap', caption:'Ba hướng tiến công trên đất Tống',
+    q:'Quân Đại Việt tiến công những địa điểm nào trên đất Tống?',
+    options:[
+      'Khâm Châu, Liêm Châu, Ung Châu.',
+      'Thăng Long, Hoa Lư, Phú Xuân.',
+      'Chỉ tiến công Ung Châu.',
+      'Không tiến công mà chỉ phòng thủ.'
+    ],
+    correct:0,
+    explain:'Quân Đại Việt tiến công Khâm Châu, Liêm Châu, Ung Châu nhằm phá hủy căn cứ, hậu cần và bàn đạp chuẩn bị xâm lược của nhà Tống.' },
+
+  { id:'q7', tag:'Câu 7 · Nhận diện thời gian', art:'timeline1075', caption:'Mốc mở đầu chiến dịch',
+    q:'Cuộc tập kích của quân Đại Việt bắt đầu vào thời gian nào?',
+    options:['Tháng 10/1075.','Tháng 1/1076.','Tháng 3/1076.','Tháng 3/1077.'],
+    correct:0,
+    explain:'Cuộc tập kích bắt đầu từ tháng 10/1075, huy động hơn 10 vạn quân, nhằm phá hủy căn cứ hậu cần của nhà Tống.' },
+
+  { id:'q8', tag:'Câu 8 · Kết quả chiến dịch', art:'ungchau', caption:'Vòng vây thành Ung Châu',
+    q:'Ung Châu bị vây hãm trong bao lâu và thất thủ vào ngày nào?',
+    options:[
+      '42 ngày đêm – thất thủ ngày 1/3/1076.',
+      '12 ngày đêm – thất thủ ngày 1/3/1077.',
+      '42 ngày đêm – thất thủ ngày 1/3/1077.',
+      '24 ngày đêm – thất thủ ngày 10/1076.'
+    ],
+    correct:0,
+    explain:'Ung Châu bị vây hãm 42 ngày đêm và thất thủ ngày 1/3/1076 – căn cứ hậu cần lớn nhất của nhà Tống trên hướng nam bị phá hủy.' }
+];
+
+/* ============================================================
+   10. NGÂN HÀNG CÂU HỎI – TRÒ CHƠI 2 (8 câu + timeline + tổng hợp)
+   ============================================================ */
+const Q9 = { id:'q9', tag:'Câu 9 · Khôi phục thời gian', art:'timeline', caption:'Mốc dựng phòng tuyến',
+  q:'Phòng tuyến sông Như Nguyệt được xây dựng vào năm nào?',
+  options:['Năm 1075.','Năm 1076.','Năm 1077.','Năm 1078.'],
+  correct:1,
+  explain:'Năm 1076, sau khi rút quân về nước, Lý Thường Kiệt cho xây dựng phòng tuyến sông Như Nguyệt để chặn bước tiến của quân Tống.' };
+
+const Q10 = { id:'q10', tag:'Câu 10 · Quan sát bản đồ', art:'length', caption:'Chiều dài phòng tuyến',
+  q:'Theo tài liệu, phòng tuyến sông Như Nguyệt dài khoảng bao nhiêu và kéo từ đâu đến đâu?',
+  options:[
+    'Khoảng 30 km, từ Tam Đảo đến Vạn Xuân.',
+    'Khoảng 10 km, từ Thăng Long đến Hoa Lư.',
+    'Khoảng 100 km, từ Ung Châu đến Thăng Long.',
+    'Khoảng 30 km, từ Phú Xuân đến Hoa Lư.'
+  ],
+  correct:0,
+  explain:'Phòng tuyến dài khoảng 30 km, từ Tam Đảo đến Vạn Xuân (theo tài liệu).' };
+
+const Q15 = { id:'q15', tag:'Câu 15 · Xác định mục đích', art:'roadart', caption:'Khóa chặt các ngả đường bộ',
+  q:'Việc xây dựng phòng tuyến sông Như Nguyệt nhằm khóa chặt các ngả đường bộ nào?',
+  options:[
+    'Các ngả đường bộ tiến về Thăng Long.',
+    'Các ngả đường bộ tiến về Ung Châu.',
+    'Các ngả đường bộ tiến về Tam Đảo.',
+    'Các ngả đường bộ tiến về Vạn Xuân.'
+  ],
+  correct:0,
+  explain:'Phòng tuyến nhằm khóa chặt các ngả đường bộ tiến về Thăng Long – kinh đô của Đại Việt.' };
+
+const Q16 = { id:'q16', tag:'Câu 16 · Trận Đông Kênh', art:'dongkenh', caption:'Thủy binh Đại Việt trên sông',
+  q:'Ai là người chỉ huy thủy binh trong trận Đông Kênh và kết quả ra sao?',
+  options:[
+    'Lý Kế Nguyên – đánh tan hạm đội Tống, góp phần cô lập bộ binh đối phương.',
+    'Lý Thường Kiệt – đánh tan hạm đội Tống trên sông Như Nguyệt.',
+    'Tôn Đản – chặn đứng bộ binh Tống ở biên giới.',
+    'Thân Cảnh Phúc – đánh du kích phá hủy hạm đội Tống.'
+  ],
+  correct:0,
+  explain:'Thủy binh do Lý Kế Nguyên chỉ huy đánh tan hạm đội Tống ở Đông Kênh, góp phần cô lập bộ binh đối phương.' };
+
+const QSYN = { id:'m2syn', tag:'Câu hỏi tổng hợp · Vận dụng', art:'', caption:'',
+  q:'Vì sao phòng tuyến sông Như Nguyệt có khả năng ngăn chặn bước tiến của quân Tống?',
+  options:[
+    'Chỉ nhờ địa hình tự nhiên hiểm trở.',
+    'Nhờ sự kết hợp giữa công sự kiên cố, hàng rào tre, cọc tre ngầm, địa hình tự nhiên và việc bố trí lực lượng phòng thủ hợp lý.',
+    'Nhờ quân Tống chủ động rút lui khỏi Đại Việt.',
+    'Nhờ phòng tuyến được xây dựng hoàn toàn bằng đá kiên cố.'
+  ],
+  correct:1, points:15,
+  explain:'Sức mạnh của phòng tuyến đến từ sự kết hợp: công sự kiên cố (lũy đất, hàng rào tre nhiều lớp, cọc tre ngầm) + địa hình tự nhiên (bờ dốc, đầm lầy, gò cao, bãi bồi ngập nước) + việc bố trí lực lượng phòng thủ hợp lý, khóa chặt các ngả đường bộ tiến về Thăng Long.' };
+
+/* ============================================================
+   11. NGÂN HÀNG CÂU HỎI – TRÒ CHƠI 3 (8 câu)
+   ============================================================ */
+const Q3 = [
+  { id:'q17', tag:'Câu 17 · Vũ khí tâm lý chiến', art:'poem', caption:'Đền thờ trong đêm và cuốn thư cổ',
+    q:'Bài thơ <em>Nam quốc sơn hà</em> được sử dụng với vai trò gì trong cuộc kháng chiến?',
+    options:['Vũ khí tâm lý chiến.','Văn bản giao thương.','Bản đồ quân sự.','Mệnh lệnh rút lui.'],
+    correct:0,
+    explain:'Bài thơ được sử dụng như một vũ khí tâm lý chiến, tác động mạnh đến tinh thần chiến đấu của cả hai bên.' },
+
+  { id:'q18', tag:'Câu 18 · Phân tích tác động', art:'nightraid', caption:'Đọc vang giữa đêm khuya',
+    q:'Việc đọc vang bài thơ giữa đêm khuya tạo ra tác động như thế nào?',
+    options:[
+      'Khích lệ tinh thần quân Đại Việt, gây hoang mang khiếp đảm cho quân Tống.',
+      'Chỉ để giải trí cho binh lính trong đêm.',
+      'Chỉ nhằm ghi chép lại văn học dân gian.',
+      'Chỉ nhằm thông báo giờ giấc cho quân địch.'
+    ],
+    correct:0,
+    explain:'Bài thơ vang lên giữa đêm khuya vừa khích lệ ý chí quân Đại Việt, vừa gây hoang mang, khiếp đảm cho quân Tống.' },
+
+  { id:'q19', tag:'Câu 19 · Ý nghĩa lịch sử', art:'stele', caption:'Tầm vóc của Nam quốc sơn hà',
+    q:'Theo bài học, <em>Nam quốc sơn hà</em> được lịch sử tôn vinh với tầm vóc nào?',
+    options:[
+      'Bản tuyên ngôn độc lập đầu tiên của dân tộc Việt Nam.',
+      'Một bài thơ tình thời Lý.',
+      'Một văn bản hành chính của triều đình.',
+      'Một bản đồ quân sự thời Lý.'
+    ],
+    correct:0,
+    explain:'Tài liệu giới thiệu <i>Nam quốc sơn hà</i> với tầm vóc là bản tuyên ngôn độc lập đầu tiên của dân tộc Việt Nam.' },
+
+  { id:'q20', tag:'Câu 20 · Tình hình quân Tống', art:'sick', caption:'Quân Tống lâm vào thế khó',
+    q:'Quân Tống do Quách Quỳ chỉ huy gặp những khó khăn nào?',
+    options:[
+      'Bế tắc, sinh bệnh dịch, thiếu lương thực.',
+      'Được tiếp viện dồi dào và tinh thần rất cao.',
+      'Đã chiếm được Thăng Long.',
+      'Đã rút quân về nước an toàn.'
+    ],
+    correct:0,
+    explain:'Quân Tống do Quách Quỳ chỉ huy bị bế tắc trước phòng tuyến, sinh bệnh dịch và thiếu lương thực, tinh thần suy sụp.' },
+
+  { id:'q21', tag:'Câu 21 · Chớp thời cơ', art:'nightattack', caption:'Phản công bất ngờ trong đêm',
+    q:'Khi quân Tống rơi vào tình thế khó khăn, Đại Việt đã thực hiện hành động gì?',
+    options:[
+      'Chủ động phản công bất ngờ trong đêm, làm đội hình Tống vỡ trận.',
+      'Tiếp tục phòng thủ thụ động chờ địch rút.',
+      'Rút toàn bộ quân đội khỏi phòng tuyến.',
+      'Mở cửa phòng tuyến cho quân Tống tiến vào.'
+    ],
+    correct:0,
+    explain:'Đại Việt chủ động phản công bất ngờ trong đêm, làm đội hình quân Tống vỡ trận – đây là nước cờ quyết định.' },
+
+  { id:'q22', tag:'Câu 22 · Giải mã chiến lược', art:'dual', caption:'Kết hợp quân sự và ngoại giao',
+    q:'“Vừa đánh vừa đàm” có nghĩa là gì?',
+    options:[
+      'Kết hợp đấu tranh quân sự với hoạt động ngoại giao nhằm giành và bảo vệ thành quả chiến tranh.',
+      'Chỉ đàm phán, không cần đánh.',
+      'Chỉ đánh, không cần ngoại giao.',
+      'Rút quân rồi mới đàm phán.'
+    ],
+    correct:0,
+    explain:'“Vừa đánh vừa đàm” là kết hợp đấu tranh quân sự với hoạt động ngoại giao nhằm giành và bảo vệ thành quả chiến tranh.' },
+
+  { id:'q23', tag:'Câu 23 · Nước cờ ngoại giao', art:'diplomacy', caption:'Sứ giả giảng hòa',
+    q:'Tại sao khi đang nắm thế chủ động, Lý Thường Kiệt lại chủ động xin giảng hòa?',
+    options:[
+      'Tránh đẩy quân Tống vào đường cùng, hạn chế tổn thất, bảo toàn lực lượng và thành quả chiến thắng, bảo vệ nền độc lập chủ quyền.',
+      'Vì quân Đại Việt đã thất bại hoàn toàn.',
+      'Vì nhà Tống đã chiếm được Thăng Long.',
+      'Vì Đại Việt từ bỏ nền độc lập.'
+    ],
+    correct:0,
+    explain:'Giảng hòa khi đang thắng thế giúp tránh đẩy quân Tống vào đường cùng, hạn chế tổn thất về người và của, bảo toàn lực lượng và thành quả chiến thắng, bảo vệ nền độc lập, chủ quyền và lãnh thổ.' },
+
+  { id:'q24', tag:'Câu 24 · Xác định thời điểm', art:'retreat', caption:'Quân Tống rút lui',
+    q:'Việc chủ động xin giảng hòa và cấp thuyền bè cho quân Tống rút lui diễn ra vào thời gian nào theo tài liệu?',
+    options:['Tháng 3/1077.','Tháng 3/1076.','Tháng 10/1076.','Tháng 1/1077.'],
+    correct:0,
+    explain:'Theo tài liệu, việc chủ động xin giảng hòa và cấp thuyền bè cho quân Tống rút lui diễn ra vào tháng 3/1077.' }
+];
+
+/* ============================================================
+   12. BẢN ĐỒ PHÒNG TUYẾN – ĐIỂM NÓNG
+   ============================================================ */
+const FORT_SPOTS = [
+  { id:'road',    x:500, y:105, name:'Đường bộ về Thăng Long', kind:'road',
+    text:'Phòng tuyến khóa chặt các ngả đường bộ tiến về Thăng Long.' },
+  { id:'stakes',  x:260, y:240, name:'Cọc tre ngầm', kind:'artifact',
+    text:'Chướng ngại vật dưới nước góp phần làm tăng khả năng phòng thủ.' },
+  { id:'boat',    x:640, y:238, name:'Trận Đông Kênh', kind:'boat',
+    text:'Thủy binh Lý Kế Nguyên đánh tan hạm đội Tống, góp phần cô lập bộ binh đối phương.' },
+  { id:'bank',    x:170, y:306, name:'Bờ dốc đứng tự nhiên', kind:'nature',
+    text:'Địa hình dốc đứng tự nhiên tạo lợi thế cho lực lượng phòng thủ.' },
+  { id:'mudflat', x:700, y:316, name:'Bãi bồi ngập nước', kind:'nature',
+    text:'Bãi bồi ngập nước làm chậm bước tiến của quân địch.' },
+  { id:'fence',   x:400, y:350, name:'Hàng rào tre nhiều lớp ken đặc', kind:'artifact',
+    text:'Lớp vật cản được bố trí nhằm cản trở bước tiến của đối phương.' },
+  { id:'rampart', x:400, y:392, name:'Lũy đất kiên cố', kind:'artifact',
+    text:'Công trình phòng thủ được xây dựng nhằm tăng khả năng bảo vệ phòng tuyến.' },
+  { id:'marsh',   x:812, y:398, name:'Đầm lầy', kind:'nature',
+    text:'Vùng đầm lầy gây khó khăn cho việc cơ động của đối phương.' },
+  { id:'mound',   x:910, y:330, name:'Gò cao', kind:'nature',
+    text:'Địa hình cao được tận dụng làm điểm quan sát và chốt phòng thủ.' }
+];
+
+const NATURE_IDS = ['bank','marsh','mound','mudflat'];
+
+/* ============================================================
+   13. BẢN ĐỒ SVG PHÒNG TUYẾN
+   ============================================================ */
+function fortSVG(){
+return `
+<svg class="fort-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="fLand" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a2a20"/><stop offset="1" stop-color="#221812"/>
+  </linearGradient>
+  <linearGradient id="fRiver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2c5765"/><stop offset="1" stop-color="#1d3a45"/>
+  </linearGradient>
+  <linearGradient id="fRamp" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a07a3e"/><stop offset="1" stop-color="#50381f"/>
+  </linearGradient>
+  <linearGradient id="fHill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a6b53"/><stop offset="1" stop-color="#25382b"/>
+  </linearGradient>
+  <pattern id="fTre" width="18" height="18" patternUnits="userSpaceOnUse">
+    <rect width="18" height="18" fill="#3a2b1c"/>
+    <path d="M4.5 0 V18 M13.5 0 V18" stroke="#c2a35c" stroke-width="3"/>
+    <path d="M0 9 H18" stroke="#8a6a3a" stroke-width="2"/>
+  </pattern>
+ </defs>
+
+ <rect width="1000" height="560" fill="url(#fLand)"/>
+
+ <!-- NÚI TAM ĐẢO -->
+ <path d="M40 195 L120 90 L200 195 Z" fill="#3a2a22" stroke="#5a4234" stroke-width="2"/>
+ <path d="M150 195 L235 100 L320 195 Z" fill="#33241d" stroke="#5a4234" stroke-width="2"/>
+ <path d="M270 195 L330 125 L390 195 Z" fill="#2e2019" stroke="#4c362a" stroke-width="2"/>
+ <text x="180" y="182" font-size="13" fill="#8f7c5f" font-family="Georgia,serif" letter-spacing="3">TAM ĐẢO</text>
+
+ <!-- ĐƯỜNG BỘ -->
+ <g stroke="#a58a5c" stroke-width="3" stroke-dasharray="10 8" fill="none" opacity=".8">
+  <path d="M380 0 L392 190"/>
+  <path d="M500 0 L500 195"/>
+  <path d="M620 0 L608 190"/>
+ </g>
+ <g fill="#C94C4C" opacity=".85">
+  <path d="M492 44 l14 -22 l14 22 z"/>
+  <path d="M372 62 l14 -22 l14 22 z"/>
+  <path d="M602 58 l14 -22 l14 22 z"/>
+ </g>
+ <text x="500" y="24" text-anchor="middle" font-size="13" fill="#d0b98f" font-family="Georgia,serif" letter-spacing="2">QUÂN TỐNG TIẾN XUỐNG</text>
+
+ <!-- SÔNG NHƯ NGUYỆT -->
+ <path d="M0 190 C 200 165, 300 215, 500 200 C 700 185, 800 215, 1000 195 L1000 300 C 800 320, 700 280, 500 300 C 300 320, 200 280, 0 295 Z" fill="url(#fRiver)"/>
+ <path d="M0 200 C 200 178, 300 222, 500 210 C 700 198, 800 222, 1000 205" stroke="#7fc0cf" stroke-width="2" fill="none" opacity=".35"/>
+ <path d="M0 262 C 200 250, 300 285, 500 272 C 700 260, 800 285, 1000 265" stroke="#7fc0cf" stroke-width="2" fill="none" opacity=".22"/>
+ <text x="890" y="250" text-anchor="middle" font-size="14" fill="#9fd3de" font-family="Georgia,serif" letter-spacing="2">SÔNG NHƯ NGUYỆT</text>
+
+ <!-- CỌC TRE NGẦM (CẮT LỚP) -->
+ <rect x="205" y="226" width="110" height="36" rx="6" fill="#0e2b33" opacity=".55" stroke="#5fa8b8" stroke-dasharray="5 4" stroke-width="1.5"/>
+ <g fill="#c2a35c" stroke="#7a5c28" stroke-width="1.2">
+  <path d="M216 258 l9 -26 l9 26 z"/>
+  <path d="M240 260 l9 -28 l9 28 z"/>
+  <path d="M264 258 l9 -26 l9 26 z"/>
+  <path d="M288 260 l9 -28 l9 28 z"/>
+ </g>
+ <text x="260" y="282" text-anchor="middle" font-size="10" fill="#9fd3de" font-family="Georgia,serif" letter-spacing="1">DƯỚI MẶT NƯỚC</text>
+
+ <!-- THUYỀN ĐÔNG KÊNH -->
+ <g transform="translate(600,214)">
+  <path d="M0 22 L74 22 L58 40 L14 40 Z" fill="#8a6a3a" stroke="#D6AC58" stroke-width="2"/>
+  <path d="M36 22 V-14" stroke="#D6AC58" stroke-width="3"/>
+  <path d="M36 -12 L66 4 L36 12 Z" fill="#D6AC58" opacity=".85"/>
+  <path d="M36 -12 L14 2 L36 10 Z" fill="#C94C4C" opacity=".7"/>
+ </g>
+
+ <!-- BỜ DỐC ĐỨNG TỰ NHIÊN -->
+ <path d="M110 292 Q150 300 200 332 L200 362 Q140 342 110 320 Z" fill="#4d3a28" stroke="#7a6142" stroke-width="2"/>
+ <g stroke="#8a6a3a" stroke-width="2" opacity=".7">
+  <path d="M118 316 l14 6"/><path d="M132 328 l14 6"/><path d="M148 340 l14 6"/>
+ </g>
+
+ <!-- BÃI BỒI NGẬP NƯỚC -->
+ <ellipse cx="700" cy="316" rx="72" ry="26" fill="#2f4a52" stroke="#4f7c8a" stroke-width="2" opacity=".9"/>
+ <g stroke="#6fa8b8" stroke-width="2" fill="none" opacity=".5">
+  <path d="M648 314 q20 -8 40 0 t40 0"/>
+  <path d="M652 326 q20 -8 40 0 t40 0"/>
+ </g>
+
+ <!-- GÒ CAO -->
+ <path d="M850 342 Q900 268 950 342 Z" fill="url(#fHill)" stroke="#587a61" stroke-width="2"/>
+ <path d="M880 316 l10 -12 l10 12" fill="none" stroke="#8fbf9f" stroke-width="2"/>
+
+ <!-- ĐẦM LẦY -->
+ <ellipse cx="812" cy="398" rx="82" ry="30" fill="#24382c" stroke="#4a6b53" stroke-width="2" opacity=".95"/>
+ <g stroke="#6f9a7c" stroke-width="2" opacity=".8">
+  <path d="M760 396 v-14 M772 398 v-18 M784 396 v-12 M830 396 v-16 M846 398 v-14 M860 396 v-12"/>
+ </g>
+
+ <!-- LŨY ĐẤT -->
+ <path d="M40 372 H650 V410 Q345 424 40 410 Z" fill="url(#fRamp)" stroke="#D6AC58" stroke-width="1.6"/>
+ <path d="M40 372 H650" stroke="#e0c07c" stroke-width="3" opacity=".8"/>
+
+ <!-- HÀNG RÀO TRE -->
+ <rect x="40" y="336" width="610" height="30" fill="url(#fTre)" stroke="#D6AC58" stroke-width="1.6" opacity=".95"/>
+
+ <!-- CỜ ĐẠI VIỆT -->
+ <g fill="#601F24" stroke="#D6AC58" stroke-width="1.4">
+  <path d="M180 372 v-26 h22 l-7 8 l7 8 h-22 z"/>
+  <path d="M360 372 v-26 h22 l-7 8 l7 8 h-22 z"/>
+  <path d="M540 372 v-26 h22 l-7 8 l7 8 h-22 z"/>
+ </g>
+
+ <!-- THĂNG LONG -->
+ <rect x="430" y="472" width="140" height="62" fill="#4a3527" stroke="#D6AC58" stroke-width="2.5"/>
+ <path d="M418 472 h164 l-16 -20 h-132 z" fill="#601F24" stroke="#D6AC58" stroke-width="2.5"/>
+ <path d="M486 534 v-30 h28 v30 z" fill="#D6AC58" opacity=".65"/>
+ <text x="500" y="556" text-anchor="middle" font-size="16" fill="#E9D7B5" font-family="Georgia,serif" letter-spacing="3">THĂNG LONG</text>
+
+ <!-- LA BÀN -->
+ <g transform="translate(940,62)" stroke="#D6AC58" stroke-width="2" fill="none" opacity=".7">
+  <circle r="24"/><path d="M0 -16 L6 0 L0 16 L-6 0 Z" fill="#D6AC58" stroke="none"/>
+ </g>
+ <text x="940" y="104" text-anchor="middle" font-size="11" fill="#a08a68" font-family="Georgia,serif">BẮC</text>
+</svg>`;
+}
+
+/* ============================================================
+   14. CẤU HÌNH NHIỆM VỤ
+   ============================================================ */
+const M2_TIMELINE = {
+  id:'m2t1',
+  cards:[
+    { id:'A', text:'Đầu năm 1077: Quyết chiến chiến lược, đánh bại Quách Quỳ và giảng hòa.' },
+    { id:'B', text:'Tháng 10/1075 – đầu năm 1076: Tiến công Khâm Châu, Liêm Châu, Ung Châu, phá hủy hậu cần quân Tống.' },
+    { id:'C', text:'Năm 1076: Rút quân về nước, xây dựng phòng tuyến sông Như Nguyệt.' }
+  ],
+  order:['B','C','A'],
+  explain:'<b>B → C → A</b>: Tiến công phủ đầu (10/1075 – đầu 1076) → Rút quân về nước, xây dựng phòng tuyến sông Như Nguyệt (1076) → Quyết chiến chiến lược, đánh bại Quách Quỳ và giảng hòa (đầu 1077).'
+};
+
+const MISSION_CFG = {
+  1:{ title:'TRÒ CHƠI 1 · GIẢI MÃ MẬT LỆNH', sub:'Thu thập Ấn I – CHỦ ĐỘNG', seconds:210,
+      steps: Q1.map(q => ({ type:'quiz', q })) },
+  2:{ title:'TRÒ CHƠI 2 · KHÔI PHỤC CHIẾN DỊCH', sub:'Thu thập Ấn II – VỮNG CHẮC', seconds:300,
+      steps:[
+        { type:'timeline', id:'m2t1' },
+        { type:'quiz', q:Q9 },
+        { type:'quiz', q:Q10 },
+        { type:'hotspot', id:'q11',
+          q:{ tag:'Câu 11 · Tìm kiếm trên hình',
+              q:'Hãy chỉ ra vị trí <b>lũy đất kiên cố</b> trên sơ đồ phòng tuyến.',
+              explain:'Lũy đất kiên cố là công trình phòng thủ được xây dựng nhằm tăng khả năng bảo vệ phòng tuyến.' },
+          target:'rampart' },
+        { type:'hotspot', id:'q12',
+          q:{ tag:'Câu 12 · Giải mã hình ảnh',
+              q:'Đâu là <b>hàng rào tre nhiều lớp ken đặc</b>?',
+              explain:'Hàng rào tre nhiều lớp ken đặc là lớp vật cản được bố trí nhằm cản trở bước tiến của đối phương.' },
+          target:'fence' },
+        { type:'hotspot', id:'q13',
+          q:{ tag:'Câu 13 · Khám phá cấu tạo',
+              q:'Bộ phận nào được bố trí <b>dưới mặt nước</b>?',
+              explain:'Cọc tre ngầm là chướng ngại vật dưới nước, góp phần làm tăng khả năng phòng thủ của phòng tuyến.' },
+          target:'stakes' },
+        { type:'multi', id:'q14',
+          q:{ tag:'Câu 14 · Phân biệt địa hình',
+              q:'Hãy chọn <b>tất cả</b> các yếu tố thuộc <b>địa hình tự nhiên</b> được tận dụng trong phòng tuyến, sau đó bấm XÁC NHẬN.',
+              explain:'Bờ dốc đứng tự nhiên, đầm lầy, gò cao và bãi bồi ngập nước là những yếu tố địa hình tự nhiên được tận dụng làm lợi thế phòng thủ.' },
+          targets: NATURE_IDS },
+        { type:'quiz', q:Q15 },
+        { type:'quiz', q:Q16 },
+        { type:'quiz', q:QSYN }
+      ] },
+  3:{ title:'TRÒ CHƠI 3 · NƯỚC CỜ QUYẾT ĐỊNH', sub:'Thu thập Ấn III – LINH HOẠT', seconds:210,
+      steps: Q3.map(q => ({ type:'quiz', q })) }
+};
+
+const BONUS = [
+  { q:'Tôn Đản có vai trò gì trong cuộc kháng chiến?',
+    a:'Thủ lĩnh dân tộc thiểu số, góp phần cầm chân hàng vạn quân Tống.' },
+  { q:'Thân Cảnh Phúc có những đóng góp gì?',
+    a:'Đánh du kích và bảo vệ biên giới.' },
+  { q:'Lý Kế Nguyên có vai trò gì trong trận Đông Kênh?',
+    a:'Chỉ huy thủy binh, đánh tan hạm đội Tống, góp phần cô lập bộ binh đối phương.' },
+  { q:'Bài học quan trọng rút ra từ cuộc kháng chiến là gì?',
+    a:'Luôn nâng cao cảnh giác, bảo vệ Tổ quốc từ sớm, từ xa; kết hợp đấu tranh kiên quyết với ngoại giao mềm dẻo.' }
+];
+
+const PILLARS = [
+  { title:'TRỤ 1 – ĐOÀN KẾT TOÀN DÂN', items:[
+    'Triều đình đồng lòng.',
+    'Quân dân chung sức.',
+    'Sự đóng góp và hy sinh của các thủ lĩnh, đồng bào dân tộc thiểu số miền núi.'
+  ]},
+  { title:'TRỤ 2 – TÀI THAO LƯỢC LÝ THƯỜNG KIỆT', items:[
+    'Lãnh đạo sáng suốt, nhìn xa trông rộng.',
+    'Biết đánh giá tình hình.',
+    'Biết nắm bắt thời cơ.',
+    'Biết tiến và biết lui đúng lúc.'
+  ]},
+  { title:'TRỤ 3 – NGHỆ THUẬT QUÂN SỰ', items:[
+    'Chủ động tiến công.',
+    'Phòng ngự chủ động.',
+    'Tận dụng địa hình.',
+    'Tâm lý chiến.',
+    'Ngoại giao mềm dẻo.'
+  ]}
+];
+
+/* ============================================================
+   15. ĐIỀU HƯỚNG MÀN HÌNH
+   ============================================================ */
+let M = null;
+let revealHandler = null;
+
+function showScreen(id){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+function setMissionHeader(title, label){
+  $('#missionTitle').innerHTML = title;
+  $('#missionLabel').textContent = label;
+}
+function progressHTML(){
+  if(!M) return '';
+  const steps = MISSION_CFG[M.n].steps;
+  return steps.map((s,i) => {
+    const id = s.q ? s.q.id : s.id;
+    const done = id && state.solved[id];
+    return `<span class="dot ${done?'done':''} ${i===M.idx?'cur':''}"></span>`;
+  }).join('') + `<span class="plabel">Bước ${M.idx+1}/${steps.length}</span>`;
+}
+
+/* ============================================================
+   16. KHUNG CÂU HỎI TRẮC NGHIỆM
+   ============================================================ */
+/* Xáo trộn đáp án để tránh A luôn đúng */
+function shuffleQuiz(q){
+  const idx = q.options.map((_, i) => i);
+  for(let i = idx.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+  }
+  return {
+    options: idx.map(i => q.options[i]),
+    correct: idx.indexOf(q.correct)
+  };
+}
+
+function renderQuiz(q){
+  const body = $('#missionBody');
+  const sh = shuffleQuiz(q);
+  const opts = sh.options;
+  const correctIdx = sh.correct;
+  const hasArt = !!q.art;
+
+  body.innerHTML = `
+    <div class="progress">${progressHTML()}</div>
+    <div class="card">
+      <div id="qWrap">
+        ${hasArt ? `<div id="artBox" style="display:none">${art(q.art, q.caption)}</div>` : ''}
+        <div>
+          <div class="q-tag">${q.tag}</div>
+          <div class="q-text">${q.q}</div>
+          <div class="options">
+            ${opts.map((o,i)=>`
+              <button class="option" data-opt="${i}">
+                <span class="opt-key">${'ABCD'[i]}</span>
+                <span class="opt-text">${o}</span>
+                <span class="opt-mark"></span>
+              </button>`).join('')}
+          </div>
+          <div class="feedback" hidden></div>
+        </div>
+      </div>
+    </div>`;
+
+  const card = $('#missionBody .card');
+  const fb = $('.feedback', card);
+  const artBox = $('#artBox', card);
+  const qWrap = $('#qWrap', card);
+  let finished = !!state.solved[q.id];
+  let steal = false;
+
+  function showArt(){
+    if(artBox && artBox.style.display === 'none'){
+      artBox.style.display = '';
+      if(qWrap) qWrap.classList.add('qgrid');
+    }
+  }
+
+  function lockAll(){
+    $$('.option', card).forEach(b => { b.disabled = true; });
+  }
+
+  function showWrong(){
+    fb.hidden = false;
+    fb.innerHTML = `
+      <div class="fb-no">✗ CHƯA CHÍNH XÁC!</div>
+      <div class="fb-explain">Đội khác có thể cướp quyền trả lời (+5 điểm) hoặc MC xem đáp án.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btnSteal">⇄ ĐỘI KHÁC CƯỚP QUYỀN (+5)</button>
+        <button class="btn" id="btnRevealNow">👁 XEM ĐÁP ÁN</button>
+      </div>`;
+    $('#btnSteal', fb).onclick = () => {
+      steal = true;
+      nextTeam();
+      toast('Cướp quyền! Đội ' + state.teams[state.active].name + ' trả lời (+5 điểm).', 'info');
+      fb.hidden = true;
+      sfxClick();
+    };
+    $('#btnRevealNow', fb).onclick = () => doReveal();
+  }
+
+  function doReveal(){
+    finished = true;
+    state.solved[q.id] = true; saveState();
+    showArt();
+    $$('.option', card).forEach((b,i)=>{
+      b.disabled = true;
+      if(i === correctIdx){ b.classList.add('correct'); $('.opt-mark', b).textContent = '✓'; }
+    });
+    fb.hidden = false;
+    fb.innerHTML = `
+      <div class="fb-ok">ĐÁP ÁN ĐÚNG: <b>${'ABCD'[correctIdx]}</b> (MC công bố – không cộng điểm)</div>
+      <div class="fb-explain">${q.explain}</div>
+      <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+    $('.next-btn', fb).onclick = nextStep;
+    beep(520, 0.2, 'sine', 0.05);
+  }
+
+  revealHandler = () => { if(!finished) doReveal(); };
+
+  if(finished){
+    showArt();
+    $$('.option', card).forEach((b,i)=>{
+      b.disabled = true;
+      if(i === correctIdx){ b.classList.add('correct'); $('.opt-mark', b).textContent = '✓'; }
+    });
+    fb.hidden = false;
+    fb.innerHTML = `<div class="fb-ok">Câu này đã hoàn thành.</div>
+      <div class="fb-explain">${q.explain}</div>
+      <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+    $('.next-btn', fb).onclick = nextStep;
+    return;
+  }
+
+  $$('.option', card).forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(finished || btn.disabled) return;
+      const i = Number(btn.dataset.opt);
+
+      if(i === correctIdx){
+        finished = true;
+        btn.classList.add('correct');
+        $('.opt-mark', btn).textContent = '✓';
+        lockAll();
+        showArt();
+        const pts = steal ? 5 : (q.points || 10);
+        awardPoints(pts, q.id);
+        sfxCorrect();
+        fb.hidden = false;
+        fb.innerHTML = `
+          <div class="fb-ok">✓ CHÍNH XÁC! +${pts} điểm cho <b>${esc(state.teams[state.active].name)}</b></div>
+          <div class="fb-explain">${q.explain}</div>
+          <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+        $('.next-btn', fb).onclick = nextStep;
+      }else{
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        $('.opt-mark', btn).textContent = '✗';
+        registerWrong();
+        sfxWrong();
+        showWrong();
+      }
+    });
+  });
+}
+
+/* ============================================================
+   17. TRÒ CHƠI 2 – TIMELINE
+   ============================================================ */
+function renderTimeline(step){
+  const body = $('#missionBody');
+  const shuffled = M2_TIMELINE.cards.slice().sort(() => Math.random() - 0.5);
+  let seq = [];
+  let finished = !!state.solved[step.id];
+
+  body.innerHTML = `
+    <div class="progress">${progressHTML()}</div>
+    <div class="card">
+      <div class="q-tag">Thử thách 1 · Khôi phục dòng chảy lịch sử</div>
+      <div class="q-text">Bấm chọn ba thẻ sự kiện theo đúng trình tự thời gian.</div>
+      <div class="timeline-tray">
+        ${[0,1,2].map(i=>`<div class="slot" data-slot="${i}"><span class="slot-num">${i+1}</span><span class="slot-text">Chưa chọn</span></div>`).join('')}
+      </div>
+      <div class="card-pool">
+        ${shuffled.map(c=>`
+          <button class="tl-card" data-id="${c.id}">
+            <span class="tl-badge">THẺ ${c.id}</span><br>${c.text}
+          </button>`).join('')}
+      </div>
+      <div class="feedback" hidden></div>
+    </div>`;
+
+  const fb = $('.feedback', body);
+
+  if(finished){
+    $$('.tl-card', body).forEach(c=>c.disabled=true);
+    fb.hidden = false;
+    fb.innerHTML = `<div class="fb-ok">Câu này đã hoàn thành.</div>
+      <div class="fb-explain">${M2_TIMELINE.explain}</div>
+      <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+    $('.next-btn', fb).onclick = nextStep;
+    revealHandler = null;
+    return;
+  }
+
+  function resetTray(){
+    seq = [];
+    $$('.slot', body).forEach(s=>{
+      s.classList.remove('filled','ok');
+      $('.slot-text', s).textContent = 'Chưa chọn';
+    });
+    $$('.tl-card', body).forEach(c=>{
+      c.classList.remove('placed');
+      c.disabled = false;
+    });
+  }
+
+  $$('.tl-card', body).forEach(card => {
+    card.addEventListener('click', () => {
+      if(card.classList.contains('placed') || finished) return;
+      const id = card.dataset.id;
+      seq.push(id);
+      card.classList.add('placed');
+      card.disabled = true;
+      const slot = $(`[data-slot="${seq.length-1}"]`, body);
+      slot.classList.add('filled');
+      $('.slot-text', slot).textContent = M2_TIMELINE.cards.find(c=>c.id===id).text;
+      sfxClick();
+      if(seq.length === 3) check();
+    });
+  });
+
+  function check(){
+    const ok = seq.every((v,i)=> v === M2_TIMELINE.order[i]);
+    if(ok){
+      finished = true;
+      awardPoints(10, step.id);
+      sfxCorrect();
+      $$('.slot', body).forEach(s=>s.classList.add('ok'));
+      fb.hidden = false;
+      fb.innerHTML = `
+        <div class="fb-ok">✓ CHÍNH XÁC! +10 điểm cho <b>${esc(state.teams[state.active].name)}</b></div>
+        <div class="fb-explain">${M2_TIMELINE.explain}</div>
+        <button class="btn btn-primary next-btn">THỬ THÁCH TIẾP THEO →</button>`;
+      $('.next-btn', fb).onclick = nextStep;
+    }else{
+      sfxWrong();
+      registerWrong();
+      fb.hidden = false;
+      fb.innerHTML = `
+        <div class="fb-no">✗ CHƯA CHÍNH XÁC!</div>
+        <div class="fb-explain">Đội khác có thể cướp quyền (+5 điểm) hoặc MC xem đáp án.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btnStealTl">⇄ ĐỘI KHÁC CƯỚP QUYỀN (+5)</button>
+          <button class="btn" id="btnRevealTl">👁 XEM ĐÁP ÁN</button>
+        </div>`;
+      $('#btnStealTl', fb).onclick = () => {
+        nextTeam();
+        toast('Cướp quyền! Đội ' + state.teams[state.active].name + ' thử lại (+5 điểm).', 'info');
+        resetTray();
+        fb.hidden = true;
+      };
+      $('#btnRevealTl', fb).onclick = () => doReveal();
+      setTimeout(() => { if(!finished) resetTray(); }, 1400);
+    }
+  }
+
+  function doReveal(){
+    finished = true;
+    state.solved[step.id] = true; saveState();
+    $$('.tl-card', body).forEach(c=>c.disabled=true);
+    $$('.slot', body).forEach((s,i)=>{
+      s.classList.add('filled');
+      $('.slot-text', s).textContent = M2_TIMELINE.cards.find(c=>c.id===M2_TIMELINE.order[i]).text;
+    });
+    fb.hidden = false;
+    fb.innerHTML = `
+      <div class="fb-ok">ĐÁP ÁN ĐÚNG: B → C → A (MC công bố – không cộng điểm)</div>
+      <div class="fb-explain">${M2_TIMELINE.explain}</div>
+      <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+    $('.next-btn', fb).onclick = nextStep;
+    beep(520, 0.2, 'sine', 0.05);
+  }
+
+  revealHandler = () => { if(!finished) doReveal(); };
+}
+
+/* ============================================================
+   18. TRÒ CHƠI 2 – BẢN ĐỒ PHÒNG TUYẾN TƯƠNG TÁC
+   ============================================================ */
+function renderHotspot(step){
+  const body = $('#missionBody');
+  const isMulti = step.type === 'multi';
+  const targets = isMulti ? step.targets : [step.target];
+  let finished = !!state.solved[step.id];
+  let steal = false;
+  const picked = [];
+
+  body.innerHTML = `
+    <div class="progress">${progressHTML()}</div>
+    <div class="card">
+      <div class="q-tag">${step.q.tag}</div>
+      <div class="q-text">${step.q.q}</div>
+      <div class="fort-wrap">
+        <div class="fort-map" id="fortMap">${fortSVG()}</div>
+        <div class="fort-side">
+          <h4>CHÚ THÍCH</h4>
+          <div class="note-list" id="noteList">
+            <div class="note-empty">Bấm vào các điểm đánh số trên sơ đồ phòng tuyến để khám phá.</div>
+          </div>
+          ${isMulti ? '<button class="btn btn-primary" id="btnConfirm" style="margin-top:10px">XÁC NHẬN LỰA CHỌN</button>' : ''}
+        </div>
+      </div>
+      <div class="feedback" hidden></div>
+      <div class="fort-note">Sơ đồ là hình minh họa kiến thức, không phải bản đồ địa hình theo tỉ lệ chính xác.</div>
+    </div>`;
+
+  const map = $('#fortMap', body);
+  const noteList = $('#noteList', body);
+  const fb = $('.feedback', body);
+  const seen = [];
+
+  function addNote(name, text, bad){
+    if(seen.indexOf(name) !== -1) return;
+    seen.push(name);
+    const empty = $('.note-empty', noteList);
+    if(empty) empty.remove();
+    const d = document.createElement('div');
+    d.className = 'note' + (bad ? ' bad' : '');
+    d.innerHTML = `<b>${bad?'✗ ':'✓ '}${esc(name)}</b>${esc(text)}`;
+    noteList.appendChild(d);
+    noteList.scrollTop = noteList.scrollHeight;
+  }
+
+  FORT_SPOTS.forEach(spot => {
+    const b = document.createElement('button');
+    b.className = 'hotspot';
+    b.style.left = (spot.x/1000*100) + '%';
+    b.style.top  = (spot.y/560*100) + '%';
+    b.textContent = FORT_SPOTS.indexOf(spot) + 1;
+    b.title = 'Điểm ' + (FORT_SPOTS.indexOf(spot)+1);
+    b.dataset.spot = spot.id;
+
+    if(finished && targets.indexOf(spot.id) !== -1){
+      b.classList.add('ok'); b.textContent = '✓';
+    }
+
+    b.addEventListener('click', () => {
+      if(finished) return;
+
+      if(isMulti){
+        if(b.classList.contains('pick')){
+          b.classList.remove('pick');
+          const k = picked.indexOf(spot.id);
+          if(k !== -1) picked.splice(k,1);
+        }else{
+          b.classList.add('pick');
+          picked.push(spot.id);
+        }
+        addNote(spot.name, spot.text, false);
+        sfxClick();
+        return;
+      }
+
+      if(b.classList.contains('ok') || b.classList.contains('bad')) return;
+
+      if(spot.id === step.target){
+        b.classList.add('ok'); b.textContent = '✓';
+        finished = true;
+        addNote(spot.name, spot.text, false);
+        const pts = steal ? 5 : 10;
+        awardPoints(pts, step.id);
+        sfxCorrect();
+        $$('.hotspot', map).forEach(h => { h.style.animation = 'none'; });
+        fb.hidden = false;
+        fb.innerHTML = `
+          <div class="fb-ok">✓ CHÍNH XÁC! +${pts} điểm cho <b>${esc(state.teams[state.active].name)}</b></div>
+          <div class="fb-explain">${spot.name} – ${spot.text}</div>
+          <div class="fb-explain">${step.q.explain}</div>
+          <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+        $('.next-btn', fb).onclick = nextStep;
+      }else{
+        b.classList.add('bad'); b.textContent = '✗';
+        addNote(spot.name, spot.text, true);
+        registerWrong();
+        sfxWrong();
+        fb.hidden = false;
+        fb.innerHTML = `
+          <div class="fb-no">✗ CHƯA CHÍNH XÁC! Đây là: ${esc(spot.name)}.</div>
+          <div class="fb-explain">Đội khác có thể cướp quyền (+5 điểm) hoặc MC xem đáp án.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnStealHs">⇄ ĐỘI KHÁC CƯỚP QUYỀN (+5)</button>
+            <button class="btn" id="btnRevealHs">👁 XEM ĐÁP ÁN</button>
+          </div>`;
+        $('#btnStealHs', fb).onclick = () => {
+          steal = true; nextTeam();
+          toast('Cướp quyền! Đội ' + state.teams[state.active].name + ' trả lời (+5 điểm).', 'info');
+          fb.hidden = true; sfxClick();
+        };
+        $('#btnRevealHs', fb).onclick = () => doReveal();
+      }
+    });
+    map.appendChild(b);
+  });
+
+  function doReveal(){
+    finished = true;
+    state.solved[step.id] = true; saveState();
+    $$('.hotspot', map).forEach(h => {
+      const sp = FORT_SPOTS.find(s => s.id === h.dataset.spot);
+      h.style.animation = 'none';
+      if(targets.indexOf(sp.id) !== -1){
+        h.classList.add('ok'); h.textContent = '✓';
+        addNote(sp.name, sp.text, false);
+      }else{
+        h.classList.add('bad'); h.textContent = '✗';
+      }
+    });
+    fb.hidden = false;
+    fb.innerHTML = `
+      <div class="fb-ok">ĐÁP ÁN ĐÚNG: ${targets.map(t => (FORT_SPOTS.find(s=>s.id===t)||{}).name).join(' · ')} (MC công bố – không cộng điểm)</div>
+      <div class="fb-explain">${step.q.explain}</div>
+      <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+    $('.next-btn', fb).onclick = nextStep;
+    beep(520, 0.2, 'sine', 0.05);
+  }
+
+  if(isMulti){
+    const confirmBtn = $('#btnConfirm', body);
+    if(finished){ confirmBtn.disabled = true; confirmBtn.textContent = 'ĐÃ HOÀN THÀNH'; }
+
+    confirmBtn.addEventListener('click', () => {
+      if(finished) return;
+      if(picked.length === 0){ toast('Hãy chọn ít nhất một vị trí trên sơ đồ.', 'warn'); return; }
+      const okAll = picked.length === targets.length && targets.every(t => picked.indexOf(t) !== -1);
+      if(okAll){
+        finished = true;
+        confirmBtn.disabled = true; confirmBtn.textContent = '✓ ĐÃ XÁC NHẬN';
+        $$('.hotspot', map).forEach(h => {
+          if(targets.indexOf(h.dataset.spot) !== -1){
+            h.classList.remove('pick'); h.classList.add('ok'); h.textContent = '✓';
+          }
+          h.style.animation = 'none';
+        });
+        const pts = steal ? 5 : 10;
+        awardPoints(pts, step.id);
+        sfxCorrect();
+        fb.hidden = false;
+        fb.innerHTML = `
+          <div class="fb-ok">✓ CHÍNH XÁC! +${pts} điểm cho <b>${esc(state.teams[state.active].name)}</b></div>
+          <div class="fb-explain">${step.q.explain}</div>
+          <button class="btn btn-primary next-btn">TIẾP TỤC →</button>`;
+        $('.next-btn', fb).onclick = nextStep;
+      }else{
+        registerWrong();
+        sfxWrong();
+        fb.hidden = false;
+        fb.innerHTML = `
+          <div class="fb-no">✗ CHƯA CHÍNH XÁC! Có vị trí chưa đúng hoặc còn thiếu.</div>
+          <div class="fb-explain">Đội khác có thể cướp quyền (+5 điểm) hoặc MC xem đáp án.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnStealMt">⇄ ĐỘI KHÁC CƯỚP QUYỀN (+5)</button>
+            <button class="btn" id="btnRevealMt">👁 XEM ĐÁP ÁN</button>
+          </div>`;
+        $('#btnStealMt', fb).onclick = () => {
+          steal = true; nextTeam();
+          picked.length = 0;
+          $$('.hotspot', map).forEach(h => { if(h.classList.contains('pick')) h.classList.remove('pick'); });
+          toast('Cướp quyền! Đội ' + state.teams[state.active].name + ' chọn lại (+5 điểm).', 'info');
+          fb.hidden = true; sfxClick();
+        };
+        $('#btnRevealMt', fb).onclick = () => doReveal();
+      }
+    });
+  }
+
+  revealHandler = () => { if(!finished) doReveal(); };
+}
+
+/* ============================================================
+   19. VÒNG CHẠY NHIỆM VỤ
+   ============================================================ */
+function startMission(n){
+  M = { n, idx:0 };
+  const cfg = MISSION_CFG[n];
+  showScreen('screen-game');
+  setMissionHeader(cfg.title, cfg.sub);
+  setTimer(cfg.seconds);
+  renderStep();
+}
+
+function renderStep(){
+  const cfg = MISSION_CFG[M.n];
+  if(M.idx >= cfg.steps.length){ completeMission(M.n); return; }
+  const step = cfg.steps[M.idx];
+  beginTurn();
+  revealHandler = null;
+
+  if(step.type === 'quiz') renderQuiz(step.q);
+  else if(step.type === 'timeline') renderTimeline(step);
+  else renderHotspot(step);
+}
+
+function nextStep(){
+  M.idx++;
+  renderStep();
+}
+
+function completeMission(n){
+  stopTimer();
+  revealHandler = null;
+  const idx = n - 1;
+  if(!state.seals[idx]){
+    const data = [
+      { name:'ẤN I – CHỦ ĐỘNG', head:'ĐÃ GIẢI MÃ THÀNH CÔNG!',
+        msg:'“Đòn tiến công đã phá vỡ sự chuẩn bị của nhà Tống. Nhưng làm thế nào để ngăn chặn quân Tống tiến sâu vào Đại Việt?”' },
+      { name:'ẤN II – VỮNG CHẮC', head:'ĐÃ KHÔI PHỤC THÀNH CÔNG!',
+        msg:'“Phòng tuyến đã chặn đứng bước tiến của quân Tống. Nhưng phòng ngự thôi chưa đủ. Khi thời cơ xuất hiện, Đại Việt đã sử dụng những nước cờ nào để kết thúc cuộc chiến?”' },
+      { name:'ẤN III – LINH HOẠT', head:'HOÀN THÀNH NƯỚC CỜ CHIẾN LƯỢC!',
+        msg:'“Ba chiếc ấn đã hợp nhất. Giờ là lúc mở khóa bí mật cuối cùng: Ba trụ cột làm nên chiến thắng của Đại Việt.”' }
+    ][idx];
+    grantSeal(idx, data.name, data.head, data.msg, () => afterMission(n));
+  }else{
+    afterMission(n);
+  }
+}
+
+function afterMission(n){
+  if(n === 1) startMission(2);
+  else if(n === 2) startMission(3);
+  else startFinal();
+}
+
+function grantSeal(index, name, heading, message, next){
+  state.seals[index] = true;
+  renderSealBar();
+  saveState();
+
+  const slots = $$('.seal-slot');
+  if(slots[index]) { slots[index].classList.add('pop'); setTimeout(()=>slots[index].classList.remove('pop'), 900); }
+
+  sfxSeal();
+  showOverlay(`
+    <div class="seal-big">${sealSVG(SEAL_LABELS[index])}</div>
+    <h2>${heading}</h2>
+    <div class="seal-name">${name}</div>
+    <p class="seal-msg">${message}</p>
+    <button class="btn btn-primary" data-act="go">TIẾP TỤC →</button>`, {
+    go: () => { hideOverlay(); next(); }
+  });
+}
+
+/* ============================================================
+   20. THỬ THÁCH CUỐI – BA TRỤ CỘT + CÂU HỎI THƯỞNG
+   ============================================================ */
+let revealedPillars = 0;
+
+function startFinal(){
+  revealedPillars = 0;
+  M = null;
+  showScreen('screen-game');
+  setMissionHeader('THỬ THÁCH CUỐI · MỞ KHÓA BA TRỤ CỘT CHIẾN THẮNG', 'Ba Ấn hợp nhất – Chiến thắng Đại Việt');
+  setTimer(120);
+  revealHandler = null;
+  renderFinal();
+}
+
+function renderFinal(){
+  const body = $('#missionBody');
+  body.innerHTML = `
+    <div class="card" style="margin-bottom:14px">
+      <div class="q-tag">Mở khóa bí mật cuối cùng</div>
+      <div class="q-text">Tại sao Đại Việt có thể chiến thắng quân Tống trong cuộc kháng chiến 1075–1077?</div>
+      <p style="font-size:.92rem;color:#c9b48c;margin:0">Bấm vào từng trụ để mở khóa nội dung.</p>
+    </div>
+    <div class="pillars" id="pillars">
+      ${PILLARS.map((p,i)=>`
+        <button class="pillar" data-p="${i}">
+          <div class="p-lock">🔒</div>
+          <div class="p-label">TRỤ ${i+1}</div>
+          <div class="p-hint">Bấm để mở khóa</div>
+        </button>`).join('')}
+    </div>
+    <div id="bonusBox"></div>`;
+
+  $$('.pillar', body).forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(btn.classList.contains('revealed')) return;
+      revealPillar(btn);
+      sfxCorrect();
+      if(revealedPillars === 3) renderBonus();
+    });
+  });
+
+  revealHandler = () => {
+    $$('.pillar', body).forEach(btn => {
+      if(!btn.classList.contains('revealed')) revealPillar(btn);
+    });
+    renderBonus();
+  };
+}
+
+function revealPillar(btn){
+  const i = Number(btn.dataset.p);
+  const p = PILLARS[i];
+  btn.classList.add('revealed');
+  btn.innerHTML = `
+    <div class="p-title">${p.title}</div>
+    <ul>${p.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  revealedPillars++;
+}
+
+function renderBonus(){
+  const box = $('#bonusBox');
+  if(!box || box.dataset.done) return;
+  box.dataset.done = '1';
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="q-tag">Câu hỏi thưởng · Mỗi đội một câu (+15 điểm)</div>
+      <div class="bonus-grid">
+        ${BONUS.map((b,i)=>`
+          <div class="bonus-card" data-b="${i}">
+            <div class="bonus-team" style="--tc:${state.teams[i].color}">${esc(state.teams[i].name)}</div>
+            <div class="bonus-q">${b.q}</div>
+            <button class="ghost-btn" data-reveal="${i}">XEM ĐÁP ÁN</button>
+            <div class="bonus-a" id="ba-${i}" hidden>${b.a}</div>
+            <button class="award-btn" data-award="${i}">TRAO +15 ĐIỂM</button>
+          </div>`).join('')}
+      </div>
+      <div style="text-align:center;margin-top:18px">
+        <button class="btn btn-primary" id="btnToResults">CÔNG BỐ KẾT QUẢ →</button>
+      </div>
+    </div>`;
+
+  $$('[data-reveal]', box).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.reveal);
+      const a = $('#ba-' + i, box);
+      a.hidden = !a.hidden;
+      sfxClick();
+    });
+  });
+
+  $$('[data-award]', box).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.award);
+      const key = 'bonus_' + i;
+      if(state.solved[key]) return;
+      state.solved[key] = true;
+      state.teams[i].score += 15;
+      state.teams[i].correct++;
+      floatPoints(i, 15);
+      renderTeams(); saveState();
+      sfxSeal();
+      btn.disabled = true;
+      btn.textContent = '✓ ĐÃ TRAO';
+      toast('+15 điểm cho ' + state.teams[i].name, 'ok');
+    });
+  });
+
+  $('#btnToResults', box).addEventListener('click', showResults);
+}
+
+/* ============================================================
+   21. KẾT QUẢ
+   ============================================================ */
+function showResults(){
+  stopTimer();
+  revealHandler = null;
+  showScreen('screen-results');
+  setMissionHeader('TỔNG KẾT CHIẾN DỊCH', 'Ba Ấn hợp nhất – Chiến thắng Đại Việt');
+  renderAllSeals();
+
+  const sorted = state.teams.map((t,i)=>({ name:t.name, score:t.score, i }))
+                            .sort((a,b)=> b.score - a.score);
+
+  $('#rankingList').innerHTML = sorted.map((t,k)=>{
+    const medal = k===0?'🥇':(k===1?'🥈':(k===2?'🥉':'🎖'));
+    return `<li class="rank-item ${k===0?'first':''}">
+      <span class="rank-medal">${medal}</span>
+      <span class="rank-name">${esc(t.name)}</span>
+      <span class="rank-score">${t.score}<span style="font-size:.78rem;color:#a08a68">/100</span></span>
+    </li>`;
+  }).join('');
+
+  sfxSeal();
+}
+
+/* ============================================================
+   22. THIẾT LẬP ĐỘI
+   ============================================================ */
+function renderSetup(){
+  const box = $('#nameInputs');
+  box.innerHTML = state.teams.map((t,i)=>`
+    <div class="name-row">
+      <span class="team-badge" style="--tc:${t.color}">${i+1}</span>
+      <input type="text" data-name="${i}" maxlength="24" value="${esc(t.name)}" placeholder="Nhập tên đội ${i+1}">
+    </div>`).join('');
+  $$('input[data-name]', box).forEach(inp => {
+    inp.addEventListener('input', () => {
+      const i = Number(inp.dataset.name);
+      state.teams[i].name = inp.value.trim() || DEFAULT_NAMES[i];
+      renderTeams(); saveState();
+    });
+  });
+}
+
+/* ============================================================
+   23. KHỞI TẠO
+   ============================================================ */
+function resetAll(){
+  state.teams = DEFAULT_NAMES.map((n,i)=>({ name:n, score:0, correct:0, wrong:0, color:TEAM_COLORS[i] }));
+  state.active = 0; state.turnIdx = 0;
+  state.solved = {}; state.seals = [false,false,false];
+  M = null; revealHandler = null; revealedPillars = 0;
+  stopTimer(); hideOverlay();
+  renderTeams(); renderSealBar(); renderSetup(); saveState();
+  showScreen('screen-intro');
+  setMissionHeader('NHIỆM VỤ', '3 Ấn chiến thắng Đại Việt · 1075–1077');
+}
+
+function init(){
+  const restored = loadState();
+
+  renderSealBar();
+  renderTeams();
+  renderAllSeals();
+  renderSetup();
+
+  document.body.classList.toggle('no-fx', !state.fx);
+  $('#btnSound').classList.toggle('off', !state.sound);
+  $('#btnFx').classList.toggle('off', !state.fx);
+
+  if(restored && state.teams.some(t => t.score > 0 || !DEFAULT_NAMES.includes(t.name))){
+    $('#introNote').textContent = '↺ Đã khôi phục tên đội và điểm số của phiên chơi trước.';
+  }
+
+  $('#btnIntroStart').addEventListener('click', () => {
+    sfxClick(); renderSetup(); showScreen('screen-setup');
+  });
+  $('#btnIntroHelp').addEventListener('click', showHelp);
+  $('#btnHelp').addEventListener('click', showHelp);
+
+  $('#btnStartGame').addEventListener('click', () => {
+    sfxClick();
+    state.active = 0; state.turnIdx = 0;
+    renderTeams(); saveState();
+    startMission(1);
+  });
+
+  $('#btnPause').addEventListener('click', togglePause);
+  $('#btnSwitch').addEventListener('click', () => {
+    nextTeam();
+    toast('Đã chuyển lượt cho: ' + state.teams[state.active].name, 'info');
+  });
+  $('#btnRevealAnswer').addEventListener('click', () => {
+    if(typeof revealHandler === 'function') revealHandler();
+    else toast('Hiện chưa có đáp án để xem ở bước này.', 'warn');
+  });
+  $('#btnSound').addEventListener('click', () => {
+    state.sound = !state.sound;
+    $('#btnSound').classList.toggle('off', !state.sound);
+    saveState();
+    if(state.sound) beep(660, 0.1, 'sine', 0.05);
+  });
+  $('#btnFx').addEventListener('click', () => {
+    state.fx = !state.fx;
+    document.body.classList.toggle('no-fx', !state.fx);
+    $('#btnFx').classList.toggle('off', !state.fx);
+    saveState();
+  });
+  $('#btnFull').addEventListener('click', toggleFull);
+  $('#btnRestart').addEventListener('click', () => {
+    if(confirm('Bắt đầu lại toàn bộ trò chơi từ đầu?')) resetAll();
+  });
+  $('#btnResetScore').addEventListener('click', () => {
+    if(!confirm('Đặt lại toàn bộ điểm về 0 và mở khóa lại các câu hỏi?')) return;
+    state.teams.forEach(t => { t.score = 0; t.correct = 0; t.wrong = 0; });
+    state.solved = {};
+    M = null; revealedPillars = 0; revealHandler = null;
+    renderTeams(); saveState();
+    toast('Đã đặt lại điểm và mở khóa câu hỏi.', 'ok');
+  });
+  $('#btnPlayAgain').addEventListener('click', () => {
+    if(confirm('Chơi lại từ đầu?')) resetAll();
+  });
+
+  document.addEventListener('keydown', e => {
+    if(e.target.matches('input, textarea')) return;
+
+    if(/^[1-4]$/.test(e.key)){
+      const opts = $$('#missionBody .option:not([disabled])');
+      const btn = opts[Number(e.key) - 1];
+      if(btn){ e.preventDefault(); btn.click(); }
+      return;
+    }
+    if(e.key === 'ArrowRight'){ e.preventDefault(); nextTeam(); }
+    if(e.key === 'ArrowLeft'){
+      e.preventDefault();
+      state.active = (state.active - 1 + state.teams.length) % state.teams.length;
+      renderTeams(); saveState();
+    }
+    if(e.key === 'p' || e.key === 'P'){ e.preventDefault(); togglePause(); }
+    if(e.key === 'f' || e.key === 'F'){ e.preventDefault(); toggleFull(); }
+    if(e.key === 'Enter'){
+      const ov = $('#overlay');
+      if(!ov.classList.contains('hidden')){
+        const b = $('[data-act]', ov);
+        if(b){ e.preventDefault(); b.click(); }
+        return;
+      }
+      const nb = $('#missionBody .next-btn');
+      if(nb){ e.preventDefault(); nb.click(); }
+    }
+  });
+}
+
+function toggleFull(){
+  if(!document.fullscreenElement){
+    (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || function(){}).call(document.documentElement);
+  }else{
+    (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+  }
+}
+
+function showHelp(){
+  showOverlay(`
+    <h2>HƯỚNG DẪN CHƠI</h2>
+    <ul class="help-list">
+      <li><b>4 đội</b> thi đấu. Nhập / đổi tên đội ở màn hình thiết lập rồi bấm <b>BẮT ĐẦU CHIẾN DỊCH</b>.</li>
+      <li>Hệ thống <b>luân phiên</b> giao câu hỏi cho 4 đội. MC có thể bấm vào thẻ đội ở bảng điểm hoặc nút <b>⇄ CHUYỂN ĐỘI</b> để đổi đội đang trả lời.</li>
+      <li>MC đọc câu hỏi – học sinh thảo luận, trả lời miệng – MC bấm phương án / vị trí tương ứng.</li>
+      <li><b>Đúng:</b> +10 điểm (câu vận dụng +15). <b>Sai:</b> đội khác có thể <b>cướp quyền</b> và nhận +5 điểm nếu trả lời đúng.</li>
+      <li>Ba nhiệm vụ nối tiếp: <b>Ấn I – Chủ động</b> → <b>Ấn II – Vững chắc</b> → <b>Ấn III – Linh hoạt</b> → <b>Ba trụ cột chiến thắng</b> + <b>4 câu hỏi thưởng</b>.</li>
+      <li>Thử thách 2 có <b>bản đồ phòng tuyến sông Như Nguyệt</b> tương tác: bấm vào các điểm đánh số để khám phá và trả lời.</li>
+      <li>Hình minh họa của câu hỏi trắc nghiệm <b>chỉ hiện khi đã lộ đáp án</b> (trả lời đúng hoặc bấm XEM ĐÁP ÁN). Đáp án A/B/C/D được xáo trộn ngẫu nhiên.</li>
+      <li>Đồng hồ đếm ngược theo nhiệm vụ – bấm <b>⏸</b> để tạm dừng khi MC giảng giải. Hết giờ <b>không</b> tự chuyển màn.</li>
+      <li>Phím tắt: <b>1–4</b> chọn đáp án · <b>←/→</b> chuyển đội · <b>P</b> tạm dừng · <b>F</b> toàn màn hình · <b>Enter</b> tiếp tục.</li>
+    </ul>
+    <button class="btn btn-primary" data-act="close">ĐÃ HIỂU</button>`, {
+    close: hideOverlay
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+if(document.readyState !== 'loading'){ init(); }
+</script>
+</body>
+</html>
